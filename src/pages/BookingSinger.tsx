@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Input from "@/components/common/Input";
 import Select from "@/components/common/Select";
+import CitySearchSelect from "@/components/common/CitySearchSelect";
 import DatePicker from "@/components/common/DatePicker";
 import Textarea from "@/components/common/Textarea";
 import RadioGroup from "@/components/common/RadioGroup";
@@ -939,8 +940,8 @@ const BookingSinger: React.FC = () => {
                 name="cityId"
                 control={control}
                 render={({ field }) => (
-                  <Select
-                    className="!bg-[#F9F7FF] !px-4 py-6 shadow-none !border-none"
+                  <CitySearchSelect
+                    className="!bg-[#F9F7FF] py-4 shadow-none !border-none"
                     label={t("booking.city")}
                     placeholder={t("booking.selectCity")}
                     options={locations.cities.filter((city) => city.regionId === watch("regionId")).map((city) => ({ value: city.id, label: city.name }))}

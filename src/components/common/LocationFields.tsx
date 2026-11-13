@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axiosInstance from "@/api/axiosInstance";
 import { useLanguage } from "@/i18n/LanguageContext";
 import Select from "./Select";
+import CitySearchSelect from "./CitySearchSelect";
 
 export interface LocationSelection {
   regionId: string;
@@ -61,7 +62,7 @@ export default function LocationFields({ value, onChange, disabled = false, lega
           province: data.regions.find((region) => region.id === regionId)?.name || "",
         })}
       />
-      <Select
+      <CitySearchSelect
         label={t("common.city")}
         placeholder={cityPlaceholder}
         value={value.cityId}
