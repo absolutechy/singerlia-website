@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import Button from '@/components/common/Button';
 import PriceRange from '@/components/common/PriceRange';
-import { SAUDI_CITIES } from '@/constants/cities';
+import CitySearchSelect from '@/components/common/CitySearchSelect';
+import DatePicker from '@/components/common/DatePicker';
+import { getLocations } from '@/api/services/locationService';
 import eventCategoryService, { type EventCategory } from '@/api/services/eventCategoryService';
 import genreService, { type Genre } from '@/api/services/genreService';
 
@@ -21,10 +23,12 @@ export interface FilterState {
   // Genre has no such constraint (unlike eventTypes above) — a customer can browse multiple
   // genres at once, matched OR-style against a singer's own genre selection.
   genres: string[];
-  artistTypes: string[];
-  cities: string[];
+  // A city id from /api/locations (empty = any city).
+  cityId: string;
   minRating: number;
   active: string;
+  // "YYYY-MM-DD", used when active is "Custom Dates".
+  customDate: string;
 }
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
@@ -37,15 +41,16 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const [tPriceRange, setTPriceRange] = useState({ min: 0, max: 75000 });
   const [tEventTypes, setTEventTypes] = useState<string[]>([]);
   const [tGenres, setTGenres] = useState<string[]>([]);
-  const [tArtistTypes, setTArtistTypes] = useState<string[]>([]);
-  const [tCities, setTCities] = useState<string[]>([]);
+  const [tCityId, setTCityId] = useState("");
   const [tMinRating, setTMinRating] = useState<number>(0);
   const [tActive, setTActive] = useState("Custom Dates");
+  const [tCustomDate, setTCustomDate] = useState("");
 
   const buttons = ["Today", "Tomorrow", "This Week", "Custom Dates"];
 
   const [eventCategories, setEventCategories] = useState<EventCategory[]>([]);
   const [genres, setGenres] = useState<Genre[]>([]);
+  const [cityOptions, setCityOptions] = useState<{ value: string; label: string }[]>([]);
 
   useEffect(() => {
     eventCategoryService
@@ -61,17 +66,18 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       .catch((err) => console.error("Failed to fetch genres:", err));
   }, []);
 
-  const artistTypeOptions = [
-    "Singers",
-    "DJs",
-    "Instrumentalists",
-    "Bands",
-    "Music Producers",
-    "Sound Engineers",
-    "Traditional Performances",
-  ];
+  // Same city list singers pick their service area from, so every city a singer can serve is here.
+  useEffect(() => {
+    getLocations()
+      .then((res) => setCityOptions(res.cities.map((city) => ({ value: city.id, label: city.name }))))
+      .catch((err) => console.error("Failed to fetch cities:", err));
+  }, []);
 
-  const cityOptions = SAUDI_CITIES;
+  const isPastDate = (date: Date) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return date < today;
+  };
 
   const ratingOptions = [
     { label: "4.5+ Stars", value: 4.5 },
@@ -91,10 +97,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       setTPriceRange(currentFilters.priceRange);
       setTEventTypes(currentFilters.eventTypes);
       setTGenres(currentFilters.genres);
-      setTArtistTypes(currentFilters.artistTypes);
-      setTCities(currentFilters.cities);
+      setTCityId(currentFilters.cityId);
       setTMinRating(currentFilters.minRating);
       setTActive(currentFilters.active);
+      setTCustomDate(currentFilters.customDate);
     }
   }, [isOpen, currentFilters]);
 
@@ -103,10 +109,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       priceRange: tPriceRange,
       eventTypes: tEventTypes,
       genres: tGenres,
-      artistTypes: tArtistTypes,
-      cities: tCities,
+      cityId: tCityId,
       minRating: tMinRating,
       active: tActive,
+      customDate: tCustomDate,
     });
     onClose();
   };
@@ -116,20 +122,20 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       priceRange: { min: 0, max: 75000 },
       eventTypes: [],
       genres: [],
-      artistTypes: [],
-      cities: [],
+      cityId: "",
       minRating: 0,
       active: "Custom Dates",
+      customDate: "",
     };
 
     // Update local state
     setTPriceRange(clearedFilters.priceRange);
     setTEventTypes(clearedFilters.eventTypes);
     setTGenres(clearedFilters.genres);
-    setTArtistTypes(clearedFilters.artistTypes);
-    setTCities(clearedFilters.cities);
+    setTCityId(clearedFilters.cityId);
     setTMinRating(clearedFilters.minRating);
     setTActive(clearedFilters.active);
+    setTCustomDate(clearedFilters.customDate);
 
     // Immediately apply the cleared filters
     onApplyFilters(clearedFilters);
@@ -140,10 +146,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     tPriceRange.max !== 75000 ||
     tEventTypes.length > 0 ||
     tGenres.length > 0 ||
-    tArtistTypes.length > 0 ||
-    tCities.length > 0 ||
+    tCityId !== "" ||
     tMinRating > 0 ||
-    tActive !== "Custom Dates";
+    tActive !== "Custom Dates" ||
+    tCustomDate !== "";
 
   return (
     <>
@@ -198,6 +204,28 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 </button>
               ))}
             </div>
+            {tActive === "Custom Dates" && (
+              <div className="flex items-center gap-2">
+                <div className="flex-1">
+                  <DatePicker
+                    // Remount on clear so the picker drops its own copy of the old date.
+                    key={tCustomDate || "empty"}
+                    placeholder="Pick a date"
+                    value={tCustomDate}
+                    onChange={setTCustomDate}
+                    disabled={isPastDate}
+                  />
+                </div>
+                {tCustomDate && (
+                  <button
+                    onClick={() => setTCustomDate("")}
+                    className="text-xs text-primary hover:underline"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Price range */}
@@ -296,87 +324,25 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             </div>
           </div>
 
-          {/* Artist Type */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-lg font-bold text-[#1C1C1C]">Artist Type</p>
-              {tArtistTypes.length > 0 && (
-                <button
-                  onClick={() => setTArtistTypes([])}
-                  className="text-xs text-primary hover:underline"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {artistTypeOptions.map((artistType) => {
-                const selected = tArtistTypes.includes(artistType);
-                return (
-                  <button
-                    key={artistType}
-                    type="button"
-                    onClick={() =>
-                      setTArtistTypes((prev) =>
-                        prev.includes(artistType)
-                          ? prev.filter((x) => x !== artistType)
-                          : [...prev, artistType]
-                      )
-                    }
-                    className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
-                      selected
-                        ? "bg-primary text-white border-primary"
-                        : "bg-white text-[#2E1B4D] border-[#E3D8FF]"
-                    }`}
-                  >
-                    {artistType}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* City */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <p className="text-lg font-bold text-[#1C1C1C]">City</p>
-              {tCities.length > 0 && (
+              {tCityId && (
                 <button
-                  onClick={() => setTCities([])}
+                  onClick={() => setTCityId("")}
                   className="text-xs text-primary hover:underline"
                 >
                   Clear
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
-              {cityOptions.map((city) => {
-                // Stored/compared by the lowercase slug (matches how a singer's city is
-                // actually saved at signup, see SingerSignup.tsx) — not the display label —
-                // so this filter actually matches singers instead of silently matching nothing.
-                const selected = tCities.includes(city.value);
-                return (
-                  <button
-                    key={city.value}
-                    type="button"
-                    onClick={() =>
-                      setTCities((prev) =>
-                        prev.includes(city.value)
-                          ? prev.filter((x) => x !== city.value)
-                          : [...prev, city.value]
-                      )
-                    }
-                    className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
-                      selected
-                        ? "bg-primary text-white border-primary"
-                        : "bg-white text-[#2E1B4D] border-[#E3D8FF]"
-                    }`}
-                  >
-                    {city.label}
-                  </button>
-                );
-              })}
-            </div>
+            <CitySearchSelect
+              options={cityOptions}
+              value={tCityId}
+              onChange={setTCityId}
+              placeholder="Any city"
+            />
           </div>
 
           {/* Rating */}

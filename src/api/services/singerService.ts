@@ -11,6 +11,14 @@ export interface SingerSearchParams {
   page?: number;
   highlight?: 'featured' | '';
   eventCategory?: string;
+  // A city id from /api/locations.
+  cityId?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  minRating?: number;
+  // "YYYY-MM-DD" range: only singers with at least one free time slot in it.
+  availableFrom?: string;
+  availableTo?: string;
 }
 
 export interface Review {
@@ -111,6 +119,12 @@ const singerService = {
     if (params.page) queryParams.append('page', params.page.toString());
     if (params.highlight) queryParams.append('highlight', params.highlight);
     if (params.eventCategory) queryParams.append('eventCategory', params.eventCategory);
+    if (params.cityId) queryParams.append('cityId', params.cityId);
+    if (params.minPrice) queryParams.append('minPrice', params.minPrice.toString());
+    if (params.maxPrice) queryParams.append('maxPrice', params.maxPrice.toString());
+    if (params.minRating) queryParams.append('minRating', params.minRating.toString());
+    if (params.availableFrom) queryParams.append('availableFrom', params.availableFrom);
+    if (params.availableTo) queryParams.append('availableTo', params.availableTo);
 
     const response = await axiosInstance.get<SingerSearchResponse>(
       `/singer?${queryParams.toString()}`

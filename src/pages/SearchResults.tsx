@@ -14,6 +14,28 @@ import { useLanguage } from "@/i18n/LanguageContext";
 
 import type { Singer } from "@/api/services/singerService";
 
+const PRICE_SLIDER_MAX = 75000;
+
+// "YYYY-MM-DD" in Saudi time, the timezone singers' availability is kept in.
+const riyadhDate = (offsetDays = 0) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(
+    new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000)
+  );
+
+// The date filter as a range the API checks singer availability against (null = any date).
+const getAvailabilityRange = (filters: FilterState): { from: string; to: string } | null => {
+  switch (filters.active) {
+    case "Today":
+      return { from: riyadhDate(), to: riyadhDate() };
+    case "Tomorrow":
+      return { from: riyadhDate(1), to: riyadhDate(1) };
+    case "This Week":
+      return { from: riyadhDate(), to: riyadhDate(6) };
+    default:
+      return filters.customDate ? { from: filters.customDate, to: filters.customDate } : null;
+  }
+};
+
 const SearchResults: React.FC = () => {
   const { t } = useLanguage();
   // Applied filters
@@ -21,15 +43,14 @@ const SearchResults: React.FC = () => {
     priceRange: { min: 0, max: 75000 },
     eventTypes: [],
     genres: [],
-    artistTypes: [],
-    cities: [],
+    cityId: "",
     minRating: 0,
     active: "Custom Dates",
+    customDate: "",
   });
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [query, setQuery] = useState<Pick<SearchData, "singerName" | "date">>({
+  const [query, setQuery] = useState<Pick<SearchData, "singerName">>({
     singerName: "",
-    date: "",
   });
   const navigate = useNavigate();
   const location = useLocation();
@@ -68,20 +89,28 @@ const SearchResults: React.FC = () => {
   useEffect(() => {
     fetchSingers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query.singerName, filters.cities, filters.eventTypes, filters.genres]);
+  }, [query.singerName, filters]);
 
+  // Every filter is applied by the API (see getAllSingersHandler), so results come back final.
   const fetchSingers = async () => {
     try {
       setLoading(true);
+      const range = getAvailabilityRange(filters);
       const response = await singerService.searchSingers({
         name: query.singerName || undefined,
-        city: filters.cities.length > 0 ? filters.cities[0] : undefined,
+        cityId: filters.cityId || undefined,
         // A singer who doesn't offer this category is excluded from the response entirely (see
         // getAllSingersHandler) — not just deprioritized — so no client-side filtering is needed.
         eventCategory: filters.eventTypes.length > 0 ? filters.eventTypes[0] : undefined,
         // Comma-separated genreIds, OR-matched — a singer with ANY selected genre is included.
         genre: filters.genres.length > 0 ? filters.genres.join(",") : undefined,
-        limit: 50, // Fetch more results since we're doing client-side filtering
+        minPrice: filters.priceRange.min > 0 ? filters.priceRange.min : undefined,
+        // The slider's top end means "no upper limit".
+        maxPrice: filters.priceRange.max < PRICE_SLIDER_MAX ? filters.priceRange.max : undefined,
+        minRating: filters.minRating > 0 ? filters.minRating : undefined,
+        availableFrom: range?.from,
+        availableTo: range?.to,
+        limit: 200,
       });
       setApiSingers(response.singers || []);
     } catch (error) {
@@ -92,8 +121,8 @@ const SearchResults: React.FC = () => {
     }
   };
 
-  // Use only API results
-  const allSingers = apiSingers;
+  // The API applies every filter, so its results are the list to show.
+  const filteredItems = apiSingers;
 
   // A singer's cheapest priced category — used as their "starting from" price when no category
   // filter is active. When a category filter *is* active, the backend already returns that
@@ -105,44 +134,6 @@ const SearchResults: React.FC = () => {
 
   const getDisplayPrice = (it: Singer): number =>
     it.matchedCategoryPrice != null ? it.matchedCategoryPrice : getMinCategoryPrice(it);
-
-  const filteredItems = useMemo(() => {
-    return allSingers.filter((it) => {
-      const price = getDisplayPrice(it);
-      const inPrice =
-        price >= filters.priceRange.min &&
-        price <= filters.priceRange.max;
-      
-      const city = it.city || "";
-      const inCity = filters.cities.length
-        ? filters.cities.includes(city.toLowerCase())
-        : true;
-      
-      // Calculate average rating from reviews
-      const avgRating = it.reviews?.length > 0
-        ? it.reviews.reduce((sum, r) => sum + parseFloat(r.rating), 0) / it.reviews.length
-        : 0;
-      const meetsRating = avgRating >= filters.minRating;
-      
-      const name = it.name || "";
-      const matchesSearch = query.singerName
-        ? (name + " " + getGenreLabels(it))
-            .toLowerCase()
-            .includes(query.singerName.toLowerCase())
-        : true;
-      
-      // For now, accept all dates since API doesn't have availability field
-      const matchesDate = true;
-      
-      return (
-        inPrice &&
-        inCity &&
-        meetsRating &&
-        matchesSearch &&
-        matchesDate
-      );
-    });
-  }, [allSingers, filters, query]);
 
   const [visibleCount, setVisibleCount] = useState(6);
 
@@ -157,11 +148,11 @@ const SearchResults: React.FC = () => {
     const s = sp.get("s") || "";
     const date = sp.get("date") || "";
     const genreParam = sp.get("genre") || "";
-    if (s || date) {
-      setQuery({ singerName: s, date });
-      if (date) {
-        setFilters((prev) => ({ ...prev, active: "Custom Dates" }));
-      }
+    if (s) {
+      setQuery({ singerName: s });
+    }
+    if (date) {
+      setFilters((prev) => ({ ...prev, active: "Custom Dates", customDate: date }));
     }
     // Pre-selects the genre filter when arriving from the Home page's "Browse by Genre" cards.
     if (genreParam) {
@@ -177,13 +168,12 @@ const SearchResults: React.FC = () => {
   // Calculate number of active filters
   const activeFilterCount = useMemo(() => {
     let count = 0;
-    if (filters.priceRange.min !== 0 || filters.priceRange.max !== 75000) count++;
+    if (filters.priceRange.min !== 0 || filters.priceRange.max !== PRICE_SLIDER_MAX) count++;
     if (filters.eventTypes.length > 0) count++;
     if (filters.genres.length > 0) count++;
-    if (filters.artistTypes.length > 0) count++;
-    if (filters.cities.length > 0) count++;
+    if (filters.cityId) count++;
     if (filters.minRating > 0) count++;
-    if (filters.active !== "Custom Dates") count++;
+    if (filters.active !== "Custom Dates" || filters.customDate) count++;
     return count;
   }, [filters]);
 
@@ -192,9 +182,9 @@ const SearchResults: React.FC = () => {
       <div className="w-full flex justify-between items-center gap-4">
         <SearchBar
           onSearch={(data) => {
-            setQuery({ singerName: data.singerName, date: data.date });
+            setQuery({ singerName: data.singerName });
             if (data.date) {
-              setFilters((prev) => ({ ...prev, active: "Custom Dates" }));
+              setFilters((prev) => ({ ...prev, active: "Custom Dates", customDate: data.date }));
             }
           }}
         />
