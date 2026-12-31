@@ -8,6 +8,8 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { formatArabicDate } from '@/lib/dateFormat';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export interface DatePickerProps {
   label?: string;
@@ -30,6 +32,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
   showTime = false,
   disabled,
 }) => {
+  const { language } = useLanguage();
   const [date, setDate] = useState<Date | undefined>(
     value ? new Date(value) : undefined
   );
@@ -53,7 +56,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
           <button
             type="button"
             className={cn(
-              'w-full h-9 rounded-lg pr-10 !bg-white text-left border-0 outline-none focus:outline-none focus:border-0 focus:ring-0 transition-all flex items-center justify-start',
+              'w-full h-9 rounded-lg pe-10 !bg-white text-start border-0 outline-none focus:outline-none focus:border-0 focus:ring-0 transition-all flex items-center justify-start',
               !date && 'text-gray-400',
               date && 'text-gray-900',
               error && 'border-red-500',
@@ -61,12 +64,14 @@ const DatePicker: React.FC<DatePickerProps> = ({
             )}
           >
             {showTime ? (
-              <Clock className="mr-2 h-4 w-4" />
+              <Clock className="me-2 h-4 w-4" />
             ) : (
-              <CalendarIcon className="mr-2 h-4 w-4" />
+              <CalendarIcon className="me-2 h-4 w-4" />
             )}
             {date ? (
-              format(date, showTime ? 'PPP p' : 'PPP')
+              language === 'ar'
+                ? formatArabicDate(date, showTime ? { dateStyle: 'long', timeStyle: 'short' } : { dateStyle: 'long' })
+                : format(date, showTime ? 'PPP p' : 'PPP')
             ) : (
               <span>{placeholder}</span>
             )}

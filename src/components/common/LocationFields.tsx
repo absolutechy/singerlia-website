@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axiosInstance from "@/api/axiosInstance";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { regionName } from "@/i18n/localNames";
 import Select from "./Select";
 import CitySearchSelect from "./CitySearchSelect";
 
@@ -24,7 +25,7 @@ interface Props {
 }
 
 export default function LocationFields({ value, onChange, disabled = false, legacyCity }: Props) {
-  const { t, dir } = useLanguage();
+  const { t, dir, language } = useLanguage();
   const [data, setData] = useState<Locations>({ regions: [], cities: [] });
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -54,7 +55,7 @@ export default function LocationFields({ value, onChange, disabled = false, lega
         placeholder={provincePlaceholder}
         value={value.regionId}
         disabled={disabled || loading || failed}
-        options={data.regions.map((region) => ({ value: region.id, label: region.name }))}
+        options={data.regions.map((region) => ({ value: region.id, label: regionName(region, language) }))}
         onChange={(regionId) => onChange({
           regionId,
           cityId: "",

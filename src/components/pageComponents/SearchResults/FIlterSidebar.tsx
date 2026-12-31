@@ -5,6 +5,8 @@ import PriceRange from '@/components/common/PriceRange';
 import CitySearchSelect from '@/components/common/CitySearchSelect';
 import DatePicker from '@/components/common/DatePicker';
 import { getLocations } from '@/api/services/locationService';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { genreName } from '@/i18n/localNames';
 import eventCategoryService, { type EventCategory } from '@/api/services/eventCategoryService';
 import genreService, { type Genre } from '@/api/services/genreService';
 
@@ -37,6 +39,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   onApplyFilters,
   currentFilters,
 }) => {
+  const { language } = useLanguage();
   // Draft filters (sidebar-only until Apply)
   const [tPriceRange, setTPriceRange] = useState({ min: 0, max: 75000 });
   const [tEventTypes, setTEventTypes] = useState<string[]>([]);
@@ -317,7 +320,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                         : "bg-white text-[#2E1B4D] border-[#E3D8FF]"
                     }`}
                   >
-                    {genre.label}
+                    {genreName(genre.label, language)}
                   </button>
                 );
               })}

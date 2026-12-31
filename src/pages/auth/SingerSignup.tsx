@@ -12,6 +12,7 @@ import {
   type IdentityCategory,
 } from "@/components/auth/identityDocuments";
 import { useLanguage, type TranslationKey } from "@/i18n/LanguageContext";
+import { genreName } from "@/i18n/localNames";
 
 const genderOptions = [
   { value: "male", labelKey: "auth.gender.male" },
@@ -35,7 +36,7 @@ const fields = [
   ];
 
 const SingerSignup: React.FC = () => {
-  const { t, dir } = useLanguage();
+  const { t, dir, language } = useLanguage();
   const navigate = useNavigate();
   const [serviceArea, setServiceArea] = useState<ServiceAreaValue>({ availableAcrossKsa: false, serviceCityIds: [] });
   const [identityCategory, setIdentityCategory] = useState<IdentityCategory | "">("");
@@ -286,7 +287,7 @@ const SingerSignup: React.FC = () => {
                         : "bg-white text-[#2E1B4D] border-[#D4D7E3]"
                     }`}
                   >
-                    {genre.label}
+                    {genreName(genre.label, language)}
                   </button>
                 );
               })}

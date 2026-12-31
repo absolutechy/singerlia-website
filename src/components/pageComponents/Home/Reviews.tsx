@@ -147,7 +147,7 @@ const Reviews: React.FC = () => {
 
   const renderCard = (review: Review) => (
     <div className="h-full rounded-3xl border border-[#EBE4FF] bg-white p-6 shadow-sm">
-      <div className="flex items-start gap-4">
+      <div className="flex items-center gap-4">
         <img
           src={review.avatar}
           alt={review.name}
@@ -155,7 +155,6 @@ const Reviews: React.FC = () => {
         />
         <div>
           <p className="text-lg font-semibold text-[#3C1E66]">{review.name}</p>
-          <p className="text-sm text-gray-500">{t("home.reviewDescription")}</p>
         </div>
       </div>
       <div className="mt-4">

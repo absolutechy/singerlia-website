@@ -21,6 +21,7 @@ import GenreCard from "@/components/common/GenreCard";
 import genreService, { type Genre as GenreType } from "@/api/services/genreService";
 import singerService from "@/api/services/singerService";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { genreName } from "@/i18n/localNames";
 
 // A distinct icon per genre card. Cycles by position rather than being keyed to specific genre
 // names/ids, so a new genre added later from the admin panel (no deploy) automatically gets a
@@ -47,7 +48,7 @@ const MAX_DISPLAYED_GENRES = 7;
 
 const Genre: React.FC = () => {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [genres, setGenres] = useState<GenreType[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
 
@@ -86,14 +87,14 @@ const Genre: React.FC = () => {
   return (
     <div className="pt-10 pb-20 px-5 custom-container">
       <h1 className="font-bold text-4xl lg:text-6xl text-primary text-center">{t("home.browseByGenre")}</h1>
-      <p className="text-[#666666] text-center">
+      <p className="text-[#666666] text-center rtl:mt-4">
         {t("home.genreSubtitle")}
       </p>
       <div className="flex flex-wrap justify-center gap-y-20 gap-x-12 mt-14">
         {genres.map((genre, index) => (
           <div key={genre.genreId} className="w-[calc(50%-1.5rem)] sm:w-[calc(33.333%-2rem)] lg:w-[150px]">
             <GenreCard
-              label={genre.label}
+              label={genreName(genre.label, language)}
               count={counts[genre.genreId]}
               icon={GENRE_ICONS[index % GENRE_ICONS.length]}
               onClick={() => navigate(`/search?genre=${genre.genreId}`)}

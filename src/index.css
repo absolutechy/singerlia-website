@@ -12,6 +12,12 @@
   --color-secondary-text: #313957;
 }
 
+/* Arabic letters reach further above and below the line than Latin ones, so the tight heading
+   line-heights that suit English make Arabic headings touch the text under them. */
+:lang(ar):is(h1, h2, h3, .heading-1, .heading-2, .heading-3, .heading-4, .heading-5) {
+  line-height: 1.45;
+}
+
 .custom-container {
   @apply mx-auto px-4 max-w-7xl;
 }

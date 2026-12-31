@@ -28,6 +28,7 @@ import eventCategoryService, { type EventCategory } from "@/api/services/eventCa
 import HyperPayWidget from "@/components/pageComponents/BookingSinger/HyperPayWidget";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { regionName } from "@/i18n/localNames";
 import { getLocations, type Locations } from "@/api/services/locationService";
 import { getOfferedEventTypes } from "@/lib/eventTypes";
 
@@ -82,7 +83,7 @@ interface LocationState {
 }
 
 const BookingSinger: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const state = location.state as LocationState | undefined;
@@ -924,7 +925,7 @@ const BookingSinger: React.FC = () => {
                     className="!bg-[#F9F7FF] !px-4 py-6 shadow-none !border-none"
                     label={t("booking.province")}
                     placeholder={locationsLoading ? t("common.loading") : t("booking.selectProvince")}
-                    options={locations.regions.map((region) => ({ value: region.id, label: region.name }))}
+                    options={locations.regions.map((region) => ({ value: region.id, label: regionName(region, language) }))}
                     disabled={locationsLoading || locationsError}
                     value={field.value}
                     onChange={(value) => {

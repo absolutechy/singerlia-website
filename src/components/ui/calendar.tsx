@@ -8,6 +8,37 @@ import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { useLanguage } from "@/i18n/LanguageContext"
+import { formatArabicDate } from "@/lib/dateFormat"
+
+const monthAndYear = (date: Date) =>
+  formatArabicDate(date, { month: "long", year: "numeric" })
+
+const arabicFormatters: React.ComponentProps<typeof DayPicker>["formatters"] = {
+  formatCaption: monthAndYear,
+  formatMonthDropdown: (date) => formatArabicDate(date, { month: "long" }),
+  formatWeekdayName: (date) => formatArabicDate(date, { weekday: "long" }),
+}
+
+const englishLabels: React.ComponentProps<typeof DayPicker>["labels"] = {
+  labelPrevious: () => "Previous month",
+  labelNext: () => "Next month",
+}
+
+const arabicLabels: React.ComponentProps<typeof DayPicker>["labels"] = {
+  labelPrevious: () => "الشهر السابق",
+  labelNext: () => "الشهر التالي",
+  labelGrid: monthAndYear,
+  labelWeekday: (date) => formatArabicDate(date, { weekday: "long" }),
+  labelDayButton: (date, modifiers) =>
+    [
+      modifiers.today && "اليوم",
+      formatArabicDate(date, { dateStyle: "full" }),
+      modifiers.selected && "محدد",
+    ]
+      .filter(Boolean)
+      .join("، "),
+}
 
 function Calendar({
   className,
@@ -16,12 +47,14 @@ function Calendar({
   captionLayout = "label",
   buttonVariant = "ghost",
   formatters,
+  labels,
   components,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
   const defaultClassNames = getDefaultClassNames()
+  const isArabic = useLanguage().language === "ar"
 
   return (
     <DayPicker
@@ -30,14 +63,18 @@ function Calendar({
         "bg-background group/calendar p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
+        // Full Arabic weekday names need wider columns; still fits a 320px screen.
+        isArabic && "[--cell-size:--spacing(10)]",
         className
       )}
       captionLayout={captionLayout}
       formatters={{
         formatMonthDropdown: (date) =>
           date.toLocaleString("default", { month: "short" }),
+        ...(isArabic && arabicFormatters),
         ...formatters,
       }}
+      labels={{ ...(isArabic ? arabicLabels : englishLabels), ...labels }}
       classNames={{
         root: cn("w-fit", defaultClassNames.root),
         months: cn(
@@ -86,6 +123,7 @@ function Calendar({
         weekdays: cn("flex", defaultClassNames.weekdays),
         weekday: cn(
           "text-muted-foreground rounded-md flex-1 font-normal text-[0.8rem] select-none",
+          isArabic && "min-w-0 text-[0.65rem]",
           defaultClassNames.weekday
         ),
         week: cn("flex w-full mt-2", defaultClassNames.week),

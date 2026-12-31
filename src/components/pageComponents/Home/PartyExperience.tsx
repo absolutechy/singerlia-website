@@ -106,7 +106,7 @@ const PartyExperience: React.FC = () => {
             >
               {t("home.partyTitle")}{" "}
               <motion.span
-                className="text-primary inline-block"
+                className="text-primary block"
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, ease: "easeOut", delay: 0.15 }}

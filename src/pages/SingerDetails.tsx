@@ -14,6 +14,7 @@ import IconBubble from "@/components/pageComponents/SingerDetails/IconBubble";
 import ReviewsPreview from "@/components/pageComponents/SingerDetails/ReviewsPreview";
 import FAQSection from "@/components/pageComponents/SingerDetails/FAQSection";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { genreName } from "@/i18n/localNames";
 
 const SingerDetails: React.FC = () => {
   const { language, t } = useLanguage();
@@ -37,7 +38,7 @@ const SingerDetails: React.FC = () => {
   }, []);
 
   const genreLabels = (singer?.genreIds || [])
-    .map((id) => genres.find((g) => g.genreId === id)?.label || id)
+    .map((id) => genreName(genres.find((g) => g.genreId === id)?.label || id, language))
     .join(", ");
   const [unavailability, setUnavailability] = useState<UnavailabilityRecord[]>([]);
 

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { cityArabicName, cityName } from "@/i18n/localNames";
 import type { SelectOption } from "./Select";
 
 interface Props {
@@ -22,6 +23,8 @@ const fold = (value: string) =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[‘’'`ʿʾ]/g, "")
+    // Arabic vowel marks and hamzas, so "ابها" finds "أبها".
+    .replace(/[\u064b-\u065f]/g, "")
     .toLowerCase()
     .trim();
 
@@ -31,19 +34,29 @@ const MAX_RESULTS = 50;
 // only be type-searched with a physical keyboard). Options keep the server's order, which lists
 // well-known cities first.
 export default function CitySearchSelect({ label, options, value, onChange, placeholder, disabled, error, className }: Props) {
-  const { t, dir } = useLanguage();
+  const { t, dir, language } = useLanguage();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const selectedLabel = options.find((option) => option.value === value)?.label || "";
-  const indexed = useMemo(() => options.map((option) => ({ ...option, key: fold(option.label) })), [options]);
+  const indexed = useMemo(
+    () =>
+      options.map((option) => ({
+        value: option.value,
+        label: cityName({ id: option.value, name: option.label }, language),
+        // Searchable in both languages, whichever one is displayed.
+        keys: [fold(option.label), fold(cityArabicName(option.value))],
+      })),
+    [options, language]
+  );
+  const selectedLabel = indexed.find((option) => option.value === value)?.label || "";
 
   const matches = useMemo(() => {
     const needle = fold(query);
     if (!needle) return indexed.slice(0, MAX_RESULTS);
-    const startsWith = indexed.filter((option) => option.key.startsWith(needle));
-    const contains = indexed.filter((option) => !option.key.startsWith(needle) && option.key.includes(needle));
+    const starts = (option: { keys: string[] }) => option.keys.some((key) => key.startsWith(needle));
+    const startsWith = indexed.filter(starts);
+    const contains = indexed.filter((option) => !starts(option) && option.keys.some((key) => key.includes(needle)));
     return [...startsWith, ...contains].slice(0, MAX_RESULTS);
   }, [indexed, query]);
 

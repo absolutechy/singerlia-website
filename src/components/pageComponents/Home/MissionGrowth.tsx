@@ -108,7 +108,7 @@ const growthStats: Stat[] = [
     ),
   },
   {
-    labelKey: "home.statRating",
+    labelKey: "home.statRatingValue",
     subLabelKey: "home.statAverageRating",
     icon: (
       <svg

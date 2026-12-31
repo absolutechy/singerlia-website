@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MapPin, Search, X } from "lucide-react";
 import axiosInstance from "@/api/axiosInstance";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { cityArabicName, cityName as localCityName } from "@/i18n/localNames";
 
 export interface ServiceAreaValue {
   availableAcrossKsa: boolean;
@@ -24,6 +25,8 @@ const fold = (value: string) =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[‘’'`ʿʾ]/g, "")
+    // Arabic vowel marks and hamzas, so "ابها" finds "أبها".
+    .replace(/[\u064b-\u065f]/g, "")
     .toLowerCase()
     .trim();
 
@@ -32,7 +35,7 @@ const MAX_RESULTS = 30;
 // Saudi Arabia is the only market, so singers pick the cities they perform in (or the whole
 // Kingdom) instead of a country/province/city chain. Province is derived from each city server-side.
 export default function ServiceAreaSelect({ value, onChange, disabled = false, error }: Props) {
-  const { t, dir } = useLanguage();
+  const { t, dir, language } = useLanguage();
   const [cities, setCities] = useState<City[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -59,7 +62,11 @@ export default function ServiceAreaSelect({ value, onChange, disabled = false, e
     };
   }, [attempt]);
 
-  const indexedCities = useMemo(() => cities.map((city) => ({ ...city, key: fold(city.name) })), [cities]);
+  const indexedCities = useMemo(
+    // Searchable in both languages, whichever one is displayed.
+    () => cities.map((city) => ({ ...city, keys: [fold(city.name), fold(cityArabicName(city.id))] })),
+    [cities]
+  );
 
   const matches = useMemo(() => {
     const needle = fold(query);
@@ -69,14 +76,17 @@ export default function ServiceAreaSelect({ value, onChange, disabled = false, e
     const contains: City[] = [];
     for (const city of indexedCities) {
       if (selected.has(city.id)) continue;
-      if (city.key.startsWith(needle)) startsWith.push(city);
-      else if (city.key.includes(needle)) contains.push(city);
+      if (city.keys.some((key) => key.startsWith(needle))) startsWith.push(city);
+      else if (city.keys.some((key) => key.includes(needle))) contains.push(city);
       if (startsWith.length >= MAX_RESULTS) break;
     }
     return [...startsWith, ...contains].slice(0, MAX_RESULTS);
   }, [indexedCities, query, value.serviceCityIds]);
 
-  const cityName = (id: string) => cities.find((city) => city.id === id)?.name || id;
+  const cityName = (id: string) => {
+    const city = cities.find((item) => item.id === id);
+    return city ? localCityName(city, language) : id;
+  };
 
   const addCity = (city: City) => {
     onChange({ ...value, serviceCityIds: [...value.serviceCityIds, city.id] });
@@ -160,7 +170,7 @@ export default function ServiceAreaSelect({ value, onChange, disabled = false, e
                         onClick={() => addCity(city)}
                         className="w-full px-3 py-2 text-start text-sm hover:bg-[#F7F4FF]"
                       >
-                        {city.name}
+                        {localCityName(city, language)}
                       </button>
                     </li>
                   ))

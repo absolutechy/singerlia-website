@@ -4,10 +4,11 @@ import { useNavigate } from "react-router";
 import singerService, { type Singer } from "@/api/services/singerService";
 import genreService, { type Genre } from "@/api/services/genreService";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { genreName } from "@/i18n/localNames";
 
 const Artists: React.FC = () => {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [singers, setSingers] = useState<Singer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,7 +26,7 @@ const Artists: React.FC = () => {
   }, []);
 
   const getGenreLabels = (singer: Singer) =>
-    (singer.genreIds || []).map((id) => genres.find((g) => g.genreId === id)?.label || id).join(", ");
+    (singer.genreIds || []).map((id) => genreName(genres.find((g) => g.genreId === id)?.label || id, language)).join(", ");
 
   const fetchWishlist = async () => {
     try {
@@ -61,7 +62,7 @@ const Artists: React.FC = () => {
   return (
     <div className="py-10 !px-4 w-full custom-container">
       <h1 className="font-bold text-4xl lg:text-6xl text-primary text-center">{t("home.featuredArtists")}</h1>
-      <p className="text-[#666666] text-center">
+      <p className="text-[#666666] text-center rtl:mt-4">
         {t("home.featuredSubtitle")}
       </p>
 

@@ -11,6 +11,7 @@ import FilterSidebar, {
   type FilterState,
 } from "@/components/pageComponents/SearchResults/FIlterSidebar";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { genreName } from "@/i18n/localNames";
 
 import type { Singer } from "@/api/services/singerService";
 
@@ -37,7 +38,7 @@ const getAvailabilityRange = (filters: FilterState): { from: string; to: string 
 };
 
 const SearchResults: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   // Applied filters
   const [filters, setFilters] = useState<FilterState>({
     priceRange: { min: 0, max: 75000 },
@@ -68,7 +69,7 @@ const SearchResults: React.FC = () => {
   }, []);
 
   const getGenreLabels = (singer: Singer) =>
-    (singer.genreIds || []).map((id) => genres.find((g) => g.genreId === id)?.label || id).join(", ");
+    (singer.genreIds || []).map((id) => genreName(genres.find((g) => g.genreId === id)?.label || id, language)).join(", ");
 
   // Fetch wishlist on mount
   useEffect(() => {
