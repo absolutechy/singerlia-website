@@ -1,10 +1,13 @@
 import { Button } from "@/components/common";
 import React from "react";
+import { useNavigate } from "react-router";
+import authService from "@/api/services/authService";
 import logo from "@/assets/images/common/grid.png";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const WhySingerlia: React.FC = () => {
   const { t } = useLanguage();
+  const navigate = useNavigate();
 
   return (
     <div className="w-full">
@@ -21,6 +24,10 @@ const WhySingerlia: React.FC = () => {
             variant="primary"
             size="large"
             className="flex items-center gap-2 col-span-2 mb-10 lg:mb-0"
+            onClick={() =>
+              // Someone already signed in has no account to create, so take them to the artists
+              navigate(authService.isAuthenticated() ? "/search" : "/auth/create-account")
+            }
           >
             <p className="font-medium">{t("home.getStarted")}</p>
           </Button>

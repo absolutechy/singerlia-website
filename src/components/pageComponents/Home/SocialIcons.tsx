@@ -1,3 +1,9 @@
+import { useEffect, useState, type ReactElement } from "react";
+import siteSettingsService, {
+  type SocialLink,
+  type SocialPlatform,
+} from "@/api/services/siteSettingsService";
+
 const FacebookIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -235,17 +241,45 @@ const LinkedInIcon = () => (
   </svg>
 );
 
+const ICONS: Record<SocialPlatform, ReactElement> = {
+  facebook: <FacebookIcon />,
+  instagram: <InstagramIcon />,
+  tiktok: <TicktockIcon />,
+  pinterest: <PinterestIcon />,
+  youtube: <YoutubeIcon />,
+  threads: <ThreadsIcon />,
+  linkedin: <LinkedInIcon />,
+};
+
+// Which icons show, and where they link, is managed in the portal under Site Settings.
 const SocialIcons = () => {
+  const [links, setLinks] = useState<SocialLink[]>([]);
+
+  useEffect(() => {
+    siteSettingsService
+      .getSiteSettings()
+      .then(({ settings }) => setLinks(settings.socialLinks.filter((link) => link.enabled)))
+      .catch((error) => console.error("Failed to load social links:", error));
+  }, []);
+
   return (
-  <div className="flex items-center justify-center gap-x-3 sm:gap-x-5 mt-5">
-    <FacebookIcon />
-    <InstagramIcon />
-    <TicktockIcon />
-    <PinterestIcon />
-    <YoutubeIcon />
-    <ThreadsIcon />
-    <LinkedInIcon />
-  </div>
+    <div className="flex items-center justify-center gap-x-3 sm:gap-x-5 mt-5 min-h-7">
+      {links.map(({ platform, url }) =>
+        url ? (
+          <a
+            key={platform}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={platform}
+          >
+            {ICONS[platform]}
+          </a>
+        ) : (
+          <span key={platform}>{ICONS[platform]}</span>
+        )
+      )}
+    </div>
   );
 };
 

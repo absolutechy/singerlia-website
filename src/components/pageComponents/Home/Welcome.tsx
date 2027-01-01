@@ -1,10 +1,12 @@
 import { Button } from "@/components/common";
 import { useLanguage } from "@/i18n/LanguageContext";
 import React from "react";
+import { useNavigate } from "react-router";
 import founderImage from "@/assets/images/common/co-founder.png"
 
 const Welcome: React.FC = () => {
   const { t } = useLanguage();
+  const navigate = useNavigate();
 
   return (
     <div className="w-full bg-primary text-white">
@@ -21,6 +23,7 @@ const Welcome: React.FC = () => {
             variant="primary"
             size="large"
             className="flex items-center gap-2 col-span-2 mb-5 lg:mb-0"
+            onClick={() => navigate("/auth/singer-signup")}
           >
             <p className="font-medium">{t("home.listYourSpace")}</p>
           </Button>

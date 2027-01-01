@@ -17,6 +17,9 @@ const users = [
   { id: 4, src: UserFourAvatar, alt: "@user4", fallback: "U4" },
 ];
 
+// Hidden for now — set to true to bring the active-users row back.
+const SHOW_ACTIVE_USERS = false;
+
 const Hero = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -31,6 +34,7 @@ const Hero = () => {
           navigate(`/search?${params.toString()}`);
         }}
       />
+      {SHOW_ACTIVE_USERS && (
       <div className="flex flex-col lg:flex-row gap-y-3 items-center justify-center mt-5 lg:mt-10 gap-x-5 outfit">
         {/* <Button
           variant="default"
@@ -53,6 +57,7 @@ const Hero = () => {
         <span>{t("hero.trusted")}</span>
         </div>
       </div>
+      )}
       <SocialIcons />
       <VerifiedArtistsLogo />
     </div>

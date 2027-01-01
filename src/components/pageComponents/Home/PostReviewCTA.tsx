@@ -1,6 +1,7 @@
 import { Button } from "@/components/common";
 import { useLanguage } from "@/i18n/LanguageContext";
 import React from "react";
+import { useNavigate } from "react-router";
 
 const backgroundImages = [
   {
@@ -37,6 +38,7 @@ const backgroundImages = [
 
 const PostReviewCTA: React.FC = () => {
   const { t } = useLanguage();
+  const navigate = useNavigate();
 
   return (
     <div className="w-full bg-white py-14">
@@ -66,6 +68,7 @@ const PostReviewCTA: React.FC = () => {
               size="large"
               type="button"
               className="flex items-center gap-2 col-span-2 bg-gradient-to-r from-[#FFD700] to-[#B8860B99] text-primary hover:opacity-90"
+              onClick={() => navigate("/contact")}
             >
               <p className="font-medium">{t("home.sendMessage")}</p>
             </Button>

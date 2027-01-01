@@ -201,6 +201,9 @@ const growthStats: Stat[] = [
   },
 ];
 
+// Hidden for now — set to true to bring the "Singerlia in numbers" section back.
+const SHOW_NUMBERS = false;
+
 const MissionGrowth: React.FC = () => {
   const { t } = useLanguage();
 
@@ -256,6 +259,7 @@ const MissionGrowth: React.FC = () => {
             </div>
           </div>
         </section>
+        {SHOW_NUMBERS && (
         <section className="space-y-12">
           <div className="text-center">
             <h2 className="font-bold text-4xl lg:text-6xl text-primary">{t("home.growthTitle")}</h2>
@@ -284,6 +288,7 @@ const MissionGrowth: React.FC = () => {
             </p>
           </div>
         </section>
+        )}
       </div>
     </div>
   );
