@@ -58,7 +58,7 @@ const Hero = () => {
         </div>
       </div>
       )}
-      <SocialIcons />
+      <SocialIcons className="justify-center sm:gap-x-5 mt-10 lg:mt-14" />
       <VerifiedArtistsLogo />
     </div>
   );

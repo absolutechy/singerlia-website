@@ -1,8 +1,6 @@
-import { useEffect, useState, type ReactElement } from "react";
-import siteSettingsService, {
-  type SocialLink,
-  type SocialPlatform,
-} from "@/api/services/siteSettingsService";
+import type { ReactElement } from "react";
+import type { SocialPlatform } from "@/api/services/siteSettingsService";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 
 const FacebookIcon = () => (
   <svg
@@ -241,9 +239,27 @@ const LinkedInIcon = () => (
   </svg>
 );
 
+const TwitterIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="28"
+    height="28"
+    viewBox="0 0 28 28"
+    fill="none"
+  >
+    <circle cx="14" cy="14" r="13.1" stroke="black" strokeWidth="0.92" />
+    <path
+      transform="translate(7.4 7.4) scale(0.55)"
+      d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+      fill="black"
+    />
+  </svg>
+);
+
 const ICONS: Record<SocialPlatform, ReactElement> = {
   facebook: <FacebookIcon />,
   instagram: <InstagramIcon />,
+  twitter: <TwitterIcon />,
   tiktok: <TicktockIcon />,
   pinterest: <PinterestIcon />,
   youtube: <YoutubeIcon />,
@@ -251,19 +267,17 @@ const ICONS: Record<SocialPlatform, ReactElement> = {
   linkedin: <LinkedInIcon />,
 };
 
-// Which icons show, and where they link, is managed in the portal under Site Settings.
-const SocialIcons = () => {
-  const [links, setLinks] = useState<SocialLink[]>([]);
+type SocialIconsProps = {
+  className?: string;
+  iconClassName?: string;
+};
 
-  useEffect(() => {
-    siteSettingsService
-      .getSiteSettings()
-      .then(({ settings }) => setLinks(settings.socialLinks.filter((link) => link.enabled)))
-      .catch((error) => console.error("Failed to load social links:", error));
-  }, []);
+// Which icons show, and where they link, is managed in the portal under Site Settings.
+const SocialIcons = ({ className = "", iconClassName = "" }: SocialIconsProps) => {
+  const links = (useSiteSettings()?.settings.socialLinks ?? []).filter((link) => link.enabled);
 
   return (
-    <div className="flex items-center justify-center gap-x-3 sm:gap-x-5 mt-5 min-h-7">
+    <div className={`flex flex-wrap items-center gap-3 min-h-7 ${className}`}>
       {links.map(({ platform, url }) =>
         url ? (
           <a
@@ -272,11 +286,12 @@ const SocialIcons = () => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={platform}
+            className={iconClassName}
           >
             {ICONS[platform]}
           </a>
         ) : (
-          <span key={platform}>{ICONS[platform]}</span>
+          <span key={platform} className={iconClassName}>{ICONS[platform]}</span>
         )
       )}
     </div>

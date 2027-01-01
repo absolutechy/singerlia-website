@@ -52,16 +52,7 @@ const home = {
   "home.sendMessage": "إرسال رسالة",
   "home.reviewsTitle": "يثق بنا العملاء والفنانون",
   "home.reviewsSubtitle": "أشخاص حقيقيون يشاركون تجاربهم مع منصتنا",
-  "home.reviewArtistTitle": "فنان",
   "home.reviewCustomerTitle": "العميل",
-  "home.reviewArtistMessage1": "يعجبني أنني أستطيع عرض أعمالي والتواصل مع العملاء بسهولة. زادت حجوزاتي بشكل ملحوظ!",
-  "home.reviewCustomerMessage1": "أتابع حجوزاتي وأتواصل مع العملاء من مكان واحد. هذا يوفّر عليّ ساعات كل أسبوع، وتسير مناسباتي بسلاسة أكبر من أي وقت مضى.",
-  "home.reviewCustomerMessage2": "ميزات التحليلات والإدارة رائعة. غير هذا التطبيق طريقة تنظيم احتفالاتنا.",
-  "home.reviewArtistMessage2": "تصلني عبر Singerlia حجوزات تناسبني. أستطيع التركيز على أدائي وتبقى بقية التفاصيل مرتّبة.",
-  "home.reviewCustomerMessage3": "لم يكن حجز العروض الحية بهذه السهولة من قبل. وجدت مغنّيًا قريبًا مني وتلقّيت تأكيد الحجز خلال دقائق!",
-  "home.reviewArtistMessage3": "تساعدني المنصة على عرض مهاراتي باحتراف. ويعجبني أن الفرص التي تصلني مختارة بعناية وتناسب أسلوبي.",
-  "home.reviewCustomerMessage4": "تجربة رائعة! من السهل جداً العثور على فنانين موهوبين بتقييمات عالية في مدينتي وحجزهم.",
-  "home.reviewArtistMessage4": "تساعدني Singerlia على الوصول إلى جمهور أوسع. وأتابع حجوزاتي ورسائلي في مكان واحد.",
   "home.statRatingValue": "4.9",
 } as const satisfies Record<keyof typeof en, string>;
 

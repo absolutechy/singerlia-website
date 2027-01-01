@@ -3,6 +3,7 @@ import axiosInstance from '../axiosInstance';
 export type SocialPlatform =
   | 'facebook'
   | 'instagram'
+  | 'twitter'
   | 'tiktok'
   | 'pinterest'
   | 'youtube'
@@ -16,9 +17,26 @@ export interface SocialLink {
   url: string;
 }
 
-interface SiteSettingsResponse {
+// A real customer review of a singer.
+export interface Testimonial {
+  reviewId: string;
+  name: string;
+  rating: number;
+  comment: string;
+}
+
+export interface SiteSettingsResponse {
   message: string;
-  settings: { socialLinks: SocialLink[] };
+  settings: {
+    socialLinks: SocialLink[];
+    showRating: boolean;
+    showTestimonials: boolean;
+    showNumbers: boolean;
+  };
+  // Platform-wide average; null when switched off or there are no reviews yet.
+  rating: { average: number; count: number } | null;
+  // Empty when switched off or there are none yet.
+  testimonials: Testimonial[];
 }
 
 const siteSettingsService = {

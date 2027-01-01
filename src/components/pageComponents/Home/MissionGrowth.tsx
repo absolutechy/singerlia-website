@@ -1,4 +1,5 @@
 import React from "react";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 import { useLanguage, type TranslationKey } from "@/i18n/LanguageContext";
 
 type Highlight = {
@@ -201,11 +202,9 @@ const growthStats: Stat[] = [
   },
 ];
 
-// Hidden for now — set to true to bring the "Singerlia in numbers" section back.
-const SHOW_NUMBERS = false;
-
 const MissionGrowth: React.FC = () => {
   const { t } = useLanguage();
+  const showNumbers = useSiteSettings()?.settings.showNumbers;
 
   return (
     <div className="w-full bg-white">
@@ -259,7 +258,7 @@ const MissionGrowth: React.FC = () => {
             </div>
           </div>
         </section>
-        {SHOW_NUMBERS && (
+        {showNumbers && (
         <section className="space-y-12">
           <div className="text-center">
             <h2 className="font-bold text-4xl lg:text-6xl text-primary">{t("home.growthTitle")}</h2>

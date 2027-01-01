@@ -15,6 +15,9 @@ const ScrollToTop: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    // An in-page link (e.g. the footer's /#reviews) is scrolled to by the browser
+    if (document.getElementById(window.location.hash.slice(1))) return;
+
     const scrollTop = () => {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;

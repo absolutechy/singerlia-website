@@ -28,7 +28,7 @@ const common = {
   "header.loggingOut": "Logging out...",
   "header.changeLanguage": "Change language",
   "header.toggleMenu": "Toggle menu",
-  "footer.ratingReviews": "| 34,000+ Reviews",
+  "footer.ratingReviews": "| Reviews: {count}",
   "footer.heading": "Getting Started Singerlia in Easy Steps With Osm Experiences",
   "footer.emailPlaceholder": "Enter your email",
   "footer.subscribe": "Subscribe",

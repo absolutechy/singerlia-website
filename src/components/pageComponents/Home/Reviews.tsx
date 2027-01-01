@@ -1,96 +1,15 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+import { Star } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, FreeMode } from "swiper/modules";
 import "swiper/css";
-import { useLanguage, type TranslationKey } from "@/i18n/LanguageContext";
+import type { Testimonial } from "@/api/services/siteSettingsService";
+import { useSiteSettings } from "@/lib/useSiteSettings";
+import { useLanguage } from "@/i18n/LanguageContext";
 
-type ReviewCategory = "All" | "Customers" | "Singer's";
-
-type Review = {
-  id: number;
-  name: string;
-  role: ReviewCategory;
-  titleKey: TranslationKey;
-  messageKey: TranslationKey;
-  avatar: string;
-};
-
-const reviews: Review[] = [
-  {
-    id: 1,
-    name: "Guin W.",
-    role: "Singer's",
-    titleKey: "home.reviewArtistTitle",
-    messageKey: "home.reviewArtistMessage1",
-    avatar:
-      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=120&q=80",
-  },
-  {
-    id: 2,
-    name: "Joshua N.",
-    role: "Customers",
-    titleKey: "home.reviewCustomerTitle",
-    messageKey: "home.reviewCustomerMessage1",
-    avatar:
-      "https://images.unsplash.com/photo-1524635962361-d7f8ae9c79b1?auto=format&fit=crop&w=120&q=80",
-  },
-  {
-    id: 3,
-    name: "Devin M.",
-    role: "Customers",
-    titleKey: "home.reviewCustomerTitle",
-    messageKey: "home.reviewCustomerMessage2",
-    avatar:
-      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=120&q=80",
-  },
-  {
-    id: 4,
-    name: "Daniel H.",
-    role: "Singer's",
-    titleKey: "home.reviewArtistTitle",
-    messageKey: "home.reviewArtistMessage2",
-    avatar:
-      "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=120&q=80",
-  },
-  {
-    id: 5,
-    name: "Laiba M.",
-    role: "Customers",
-    titleKey: "home.reviewCustomerTitle",
-    messageKey: "home.reviewCustomerMessage3",
-    avatar:
-      "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=120&q=80",
-  },
-  {
-    id: 6,
-    name: "Sophie R.",
-    role: "Singer's",
-    titleKey: "home.reviewArtistTitle",
-    messageKey: "home.reviewArtistMessage3",
-    avatar:
-      "https://images.unsplash.com/photo-1531891437562-4301cf35b7e4?auto=format&fit=crop&w=120&q=80",
-  },
-  {
-    id: 7,
-    name: "Marcus A.",
-    role: "Customers",
-    titleKey: "home.reviewCustomerTitle",
-    messageKey: "home.reviewCustomerMessage4",
-    avatar:
-      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80",
-  },
-  {
-    id: 8,
-    name: "Emily T.",
-    role: "Singer's",
-    titleKey: "home.reviewArtistTitle",
-    messageKey: "home.reviewArtistMessage4",
-    avatar:
-      "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=120&q=80",
-  },
-];
-
-// const filters: ReviewCategory[] = ["All", "Customers", "Singer's"];
+// The sliding rows repeat their cards to fill the width, which looks odd with only a few reviews,
+// so those are shown as a plain row instead.
+const MIN_REVIEWS_FOR_SLIDER = 6;
 
 const sliderSettings = {
   modules: [Autoplay, FreeMode],
@@ -117,57 +36,67 @@ const sliderSettings = {
   },
 };
 
-const createMarqueeSlides = (items: Review[]) => {
+const createMarqueeSlides = (items: Testimonial[]) => {
   if (items.length === 0) return [];
   const repeats = Math.max(3, Math.ceil(12 / items.length));
   return Array.from({ length: repeats * items.length }, (_, index) => ({
     review: items[index % items.length],
-    key: `${items[index % items.length].id}-${index}`,
+    key: `${items[index % items.length].reviewId}-${index}`,
   }));
 };
 
+// Real customer reviews. Switched on in the portal under Site Settings; renders nothing while
+// that is off or there are no reviews yet.
 const Reviews: React.FC = () => {
-  const { t } = useLanguage();
-  const [activeFilter] = useState<ReviewCategory>("All");
+  const { t, dir } = useLanguage();
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const testimonials = useSiteSettings()?.testimonials;
+  const hasReviews = Boolean(testimonials?.length);
 
-  const filteredReviews = useMemo(() => {
-    if (activeFilter === "All") return reviews;
-    return reviews.filter((review) => review.role === activeFilter);
-  }, [activeFilter]);
+  const [topSlides, bottomSlides] = useMemo(() => {
+    const items = testimonials ?? [];
+    const half = Math.ceil(items.length / 2);
+    return [createMarqueeSlides(items.slice(0, half)), createMarqueeSlides(items.slice(half))];
+  }, [testimonials]);
 
-  const half = Math.ceil(filteredReviews.length / 2);
-  const topRow = filteredReviews.slice(0, half);
-  const bottomRow = filteredReviews.slice(half);
+  // The footer's "Testimonials" link lands here, but the section only exists once loaded.
+  useEffect(() => {
+    if (hasReviews && window.location.hash === "#reviews") {
+      sectionRef.current?.scrollIntoView();
+    }
+  }, [hasReviews]);
 
-  const topSlides = useMemo(() => createMarqueeSlides(topRow), [topRow]);
-  const bottomSlides = useMemo(
-    () => createMarqueeSlides(bottomRow),
-    [bottomRow],
-  );
+  if (!testimonials || !hasReviews) return null;
 
-  const renderCard = (review: Review) => (
-    <div className="h-full rounded-3xl border border-[#EBE4FF] bg-white p-6 shadow-sm">
-      <div className="flex items-center gap-4">
-        <img
-          src={review.avatar}
-          alt={review.name}
-          className="h-12 w-12 rounded-full object-cover"
-        />
-        <div>
-          <p className="text-lg font-semibold text-[#3C1E66]">{review.name}</p>
+  const renderCard = ({ name, rating, comment }: Testimonial) => {
+    const displayName = name || t("home.reviewCustomerTitle");
+    return (
+      <div dir={dir} className="h-full rounded-3xl border border-[#EBE4FF] bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-semibold text-white">
+            {displayName.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <p className="text-lg font-semibold text-[#3C1E66]">{displayName}</p>
+            <div className="flex gap-0.5" role="img" aria-label={`${rating} / 5`}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`h-4 w-4 text-[#B8860B] ${star <= Math.round(rating) ? "fill-[#B8860B]" : ""}`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
-      <div className="mt-4">
-        <p className="text-sm font-semibold text-[#2357C5]">{t(review.titleKey)}</p>
-        <p className="mt-2 text-sm leading-6 text-gray-600">
-          {t(review.messageKey)}
+        <p dir="auto" className="mt-4 line-clamp-6 text-sm leading-6 text-gray-600">
+          {comment}
         </p>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
-    <div className="w-full bg-white">
+    <div ref={sectionRef} id="reviews" className="w-full bg-white scroll-mt-24">
       <div className="custom-container px-6 py-24 lg:px-24">
         <div className="mb-12 flex flex-col items-center gap-6 text-center lg:flex-row lg:items-end lg:justify-between lg:text-start">
           <div>
@@ -180,6 +109,15 @@ const Reviews: React.FC = () => {
           </div>
         </div>
 
+        {testimonials.length < MIN_REVIEWS_FOR_SLIDER ? (
+          <div className="flex flex-wrap justify-center gap-6">
+            {testimonials.map((review) => (
+              <div key={review.reviewId} className="w-full max-w-[420px] lg:max-w-[360px]">
+                {renderCard(review)}
+              </div>
+            ))}
+          </div>
+        ) : (
         <div className="space-y-10">
           <Swiper
             {...sliderSettings}
@@ -214,6 +152,7 @@ const Reviews: React.FC = () => {
             </Swiper>
           )}
         </div>
+        )}
       </div>
     </div>
   );

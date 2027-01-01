@@ -30,7 +30,7 @@ const common = {
   "header.loggingOut": "جار تسجيل الخروج...",
   "header.changeLanguage": "تغيير اللغة",
   "header.toggleMenu": "فتح أو إغلاق القائمة",
-  "footer.ratingReviews": "| أكثر من 34,000 تقييم",
+  "footer.ratingReviews": "| عدد التقييمات: {count}",
   "footer.heading": "ابدأ مع Singerlia بخطوات سهلة وتجارب مميزة",
   "footer.emailPlaceholder": "أدخل بريدك الإلكتروني",
   "footer.subscribe": "اشترك في النشرة الإخبارية",

@@ -1,13 +1,8 @@
 import { Button } from "@/components/common";
 import React from "react";
-import {
-  Facebook,
-  Instagram,
-  Youtube,
-  Linkedin,
-  Star,
-  Pin,
-} from "lucide-react";
+import { Star } from "lucide-react";
+import SocialIcons from "@/components/pageComponents/Home/SocialIcons";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 import logo from "@/assets/images/common/logolia.png";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -31,42 +26,41 @@ const supportLinks = [
 
 const Footer: React.FC = () => {
   const { t } = useLanguage();
+  const siteSettings = useSiteSettings();
+  const rating = siteSettings?.rating;
+  const visibleQuickLinks = siteSettings?.testimonials.length
+    ? quickLinks
+    : quickLinks.filter((link) => link.key !== "footer.testimonials");
+
+  const renderRating = (visibility: string) =>
+    rating && (
+      <div className={`${visibility} items-center gap-2 text-[#FFD700]`}>
+        <div className="flex items-center gap-1 text-sm">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <Star
+              key={star}
+              className={`h-4 w-4 text-[#FFD700] ${star <= Math.round(rating.average) ? "fill-[#FFD700]" : ""}`}
+              strokeWidth={1.2}
+            />
+          ))}
+          <span className="ms-2 font-semibold" dir="ltr">{rating.average.toFixed(1)} / 5</span>
+        </div>
+        <span className="text-xs">{t("footer.ratingReviews", { count: rating.count })}</span>
+      </div>
+    );
+
   return (
     <footer className="mt-24 w-full bg-primary text-white">
       <div className="custom-container px-6 py-20 lg:px-24">
         <div className="flex flex-col gap-10 border-b border-white/15 pb-12 md:flex-row md:items-end md:justify-between">
           <div className="space-y-3">
-            <div className="md:flex hidden items-center gap-2 text-[#FFD700]">
-              <div className="flex items-center gap-1 text-sm">
-                {[...Array(5)].map((_, index) => (
-                  <Star
-                    key={`star-${index}`}
-                    className="h-4 w-4 fill-[#FFD700] text-[#FFD700]"
-                    strokeWidth={1.2}
-                  />
-                ))}
-                <span className="ml-2 font-semibold">4.9 / 5</span>
-              </div>
-              <span className="text-xs">{t("footer.ratingReviews")}</span>
-            </div>
+            {renderRating("md:flex hidden")}
             <h2 className="max-w-2xl text-2xl font-semibold text-[#FFD700] md:text-3xl">
               {t("footer.heading")}
             </h2>
           </div>
           <div className="flex w-full flex-col gap-4 md:max-w-lg">
-            <div className="flex md:hidden items-center gap-2 text-[#FFD700]">
-              <div className="flex items-center gap-1 text-sm">
-                {[...Array(5)].map((_, index) => (
-                  <Star
-                    key={`star-${index}`}
-                    className="h-4 w-4 fill-[#FFD700] text-[#FFD700]"
-                    strokeWidth={1.2}
-                  />
-                ))}
-                <span className="ml-2 font-semibold">4.9 / 5</span>
-              </div>
-              <span className="text-xs">{t("footer.ratingReviews")}</span>
-            </div>
+            {renderRating("flex md:hidden")}
             <div className="flex flex-col lg:flex-row items-center gap-2 rounded-2xl lg:border border-white/20 lg:bg-white/40 p-1 pr-1 lg:shadow-sm">
               <input
                 className="h-12 flex-1 my-3 rounded-2xl bg-transparent py-6 px-10 text-sm text-white border border-white/20 lg:border-none placeholder:text-white/40 focus:outline-none"
@@ -99,48 +93,12 @@ const Footer: React.FC = () => {
             <p className="max-w-sm text-sm text-white/70">
               {t("footer.description")}
             </p>
-            <div className="flex flex-wrap items-center gap-3 text-white/70">
-              <a
-                href="#"
-                aria-label="Facebook"
-                className="transition hover:text-[#FFD700] border rounded-full border-white p-1"
-              >
-                <Facebook className="h-5 w-5" strokeWidth={1.5} />
-              </a>
-              <a
-                href="#"
-                aria-label="Instagram"
-                className="transition hover:text-[#FFD700] border rounded-full border-white p-1"
-              >
-                <Instagram className="h-5 w-5" strokeWidth={1.5} />
-              </a>
-              <a
-                href="#"
-                aria-label="YouTube"
-                className="transition hover:text-[#FFD700] border rounded-full border-white p-1"
-              >
-                <Youtube className="h-5 w-5" strokeWidth={1.5} />
-              </a>
-              <a
-                href="#"
-                aria-label="Pinterest"
-                className="transition hover:text-[#FFD700] border rounded-full border-white p-1"
-              >
-                <Pin className="h-5 w-5" strokeWidth={1.5} />
-              </a>
-              <a
-                href="#"
-                aria-label="LinkedIn"
-                className="transition hover:text-[#FFD700] border rounded-full border-white p-1"
-              >
-                <Linkedin className="h-5 w-5" strokeWidth={1.5} />
-              </a>
-            </div>
+            <SocialIcons iconClassName="rounded-full bg-white transition hover:opacity-80" />
           </div>
           <div className="space-y-4">
             <p className="text-base font-semibold text-white">{t("footer.quickLinks")}</p>
             <ul className="space-y-3">
-              {quickLinks.map((link) => (
+              {visibleQuickLinks.map((link) => (
                 <li key={link.key}>
                   <a className="transition hover:text-[#FFD700]" href={link.href}>
                     {t(link.key as any)}

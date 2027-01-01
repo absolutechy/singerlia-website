@@ -50,16 +50,7 @@ const home = {
   "home.sendMessage": "Send Message",
   "home.reviewsTitle": "Trusted by Customers and Artists",
   "home.reviewsSubtitle": "Real people sharing their experiences with our platform",
-  "home.reviewArtistTitle": "Artist",
   "home.reviewCustomerTitle": "Customer",
-  "home.reviewArtistMessage1": "I love how easy it is to showcase my portfolio and connect with clients. My bookings have increased significantly!",
-  "home.reviewCustomerMessage1": "With booking tools and customer communication in one place, I save hours every week. My events run smoother than ever.",
-  "home.reviewCustomerMessage2": "The analytics and management features are incredible. This app transformed how we run our celebrations.",
-  "home.reviewArtistMessage2": "Singerlia keeps me booked with the right gigs. I can focus on my performances while everything else stays organized.",
-  "home.reviewCustomerMessage3": "Booking live performances has never been this easy. I found a singer nearby and had my event confirmed in minutes!",
-  "home.reviewArtistMessage3": "The platform helps me present my skills professionally. I love receiving curated opportunities tailored to my style.",
-  "home.reviewCustomerMessage4": "Amazing experience! It is so simple to find and book talented artists with top-rated reviews in my city.",
-  "home.reviewArtistMessage4": "Singerlia gives me the exposure I need. The booking tools and messaging keep everything in one place.",
   "home.statRatingValue": "4.9",
 } as const;
 
