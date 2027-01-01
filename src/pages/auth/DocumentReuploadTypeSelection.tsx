@@ -41,7 +41,7 @@ const DocumentReuploadTypeSelection: React.FC = () => {
   };
 
   return (
-    <AuthModalLayout title={t("docs.verifyTitle")} size="md">
+    <AuthModalLayout title={t("docs.verifyTitle")} size="lg">
       <div className="space-y-6 pt-12 sm:pt-5">
         <div className="text-center space-y-2">
           <p className="text-lg font-semibold text-primary-text">{t("docs.reuploadSelectType")}</p>
@@ -57,9 +57,9 @@ const DocumentReuploadTypeSelection: React.FC = () => {
           <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 text-center">{error}</div>
         )}
 
-        {/* This link is opened signed out, so the singer's category isn't known here — all three
-            documents are offered and the backend rejects one that doesn't match their account. */}
-        <div className="grid gap-4 md:grid-cols-3 place-items-center px-4">
+        {/* Only reached when the email link doesn't name the document (older accounts and older
+            emails) — all three are offered and the backend rejects one that doesn't match. */}
+        <div className="flex flex-wrap justify-center gap-4 px-4">
           {DOCUMENT_TYPES.map(({ type, icon: Icon }) => (
             <SelectableCard
               key={type}

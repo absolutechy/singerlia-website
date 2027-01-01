@@ -22,6 +22,8 @@ const DocumentReupload: React.FC = () => {
 
   const email = searchParams.get("email");
   const token = searchParams.get("token") || "";
+  // Set by the email link when the account's required document is known.
+  const linkDocumentType = searchParams.get("type");
 
   // Redirect if no email provided
   React.useEffect(() => {
@@ -31,15 +33,17 @@ const DocumentReupload: React.FC = () => {
       return;
     }
 
-    // Get document type from session storage
-    const storedDocType = sessionStorage.getItem("reuploadDocumentType");
+    // From the link, or else as chosen on the previous page
+    const storedDocType = isDocumentType(linkDocumentType)
+      ? linkDocumentType
+      : sessionStorage.getItem("reuploadDocumentType");
     if (!storedDocType) {
       toast.error(t("docs.selectTypeFirst"));
       navigate(`/singer/reupload-document-type?${searchParams}`);
       return;
     }
     setDocumentType(storedDocType);
-  }, [email, navigate, searchParams, t]);
+  }, [email, linkDocumentType, navigate, searchParams, t]);
 
   const documentName = isDocumentType(documentType)
     ? t(`docs.${documentType}` as TranslationKey)
@@ -269,7 +273,7 @@ const DocumentReupload: React.FC = () => {
             variant="default"
             size="medium"
             className="flex-1 rounded-full border-[#D5CAFF] !text-primary hover:bg-[#FAFBFF] bg-transparent"
-            onClick={() => navigate(-1)}
+            onClick={() => (linkDocumentType ? navigate("/") : navigate(-1))}
             disabled={loading}
           >
             <span className="font-semibold">{t("docs.cancel")}</span>
