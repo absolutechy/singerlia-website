@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import AuthModalLayout from "@/components/auth/AuthModalLayout";
 import { Button, Input, Select } from "@/components/common";
 import { normalizePhone, isValidPhone } from "@/lib/phone";
+import { SIGNUP_MAX_LENGTHS } from "@/lib/signupLimits";
 import authService from "@/api/services/authService";
 import genreService, { type Genre } from "@/api/services/genreService";
 import ServiceAreaSelect, { type ServiceAreaValue } from "@/components/common/ServiceAreaSelect";
@@ -229,6 +230,7 @@ const SingerSignup: React.FC = () => {
               className={`bg-[#F7FBFF] border border-[#D4D7E3] ${dir === "rtl" ? "!pr-2" : "!pl-2"} !py-6`}
               value={formData[field.id as keyof typeof formData]}
               onChange={handleInputChange}
+              maxLength={SIGNUP_MAX_LENGTHS[field.id]}
               required={field.required}
             />
           ))}

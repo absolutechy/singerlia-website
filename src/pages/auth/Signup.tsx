@@ -5,6 +5,7 @@ import { Button, Input } from "@/components/common";
 import authService from "@/api/services/authService";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { normalizePhone, isValidPhone } from "@/lib/phone";
+import { SIGNUP_MAX_LENGTHS } from "@/lib/signupLimits";
 import LocationFields from "@/components/common/LocationFields";
 
 const fields = [
@@ -189,7 +190,7 @@ const Signup: React.FC = () => {
               value={formData[field.id as keyof typeof formData]}
               onChange={handleInputChange}
               required={field.required}
-              maxLength={field.id === "iqamaNumber" ? 10 : undefined}
+              maxLength={SIGNUP_MAX_LENGTHS[field.id]}
               pattern={field.id === "iqamaNumber" ? "[0-9]*" : undefined}
               inputMode={field.id === "iqamaNumber" ? "numeric" : undefined}
             />
