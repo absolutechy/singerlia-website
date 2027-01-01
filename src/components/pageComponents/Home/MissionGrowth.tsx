@@ -1,4 +1,5 @@
 import React from "react";
+import type { PlatformNumbers } from "@/api/services/siteSettingsService";
 import { useSiteSettings } from "@/lib/useSiteSettings";
 import { useLanguage, type TranslationKey } from "@/i18n/LanguageContext";
 
@@ -9,8 +10,8 @@ type Highlight = {
 };
 
 type Stat = {
+  key: keyof PlatformNumbers;
   labelKey: TranslationKey;
-  subLabelKey: TranslationKey;
   icon: React.ReactNode;
 };
 
@@ -69,8 +70,8 @@ const highlightCards: Highlight[] = [
 
 const growthStats: Stat[] = [
   {
+    key: "reviews",
     labelKey: "home.statReviews",
-    subLabelKey: "home.statRating",
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -89,8 +90,8 @@ const growthStats: Stat[] = [
     ),
   },
   {
-    labelKey: "home.statMonthly",
-    subLabelKey: "home.statActiveCustomers",
+    key: "customers",
+    labelKey: "home.statCustomers",
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -109,8 +110,8 @@ const growthStats: Stat[] = [
     ),
   },
   {
-    labelKey: "home.statRatingValue",
-    subLabelKey: "home.statAverageRating",
+    key: "averageRating",
+    labelKey: "home.statAverageRating",
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -129,8 +130,8 @@ const growthStats: Stat[] = [
     ),
   },
   {
-    labelKey: "home.statLocations",
-    subLabelKey: "home.statPartnerArtists",
+    key: "cities",
+    labelKey: "home.statCities",
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -150,8 +151,8 @@ const growthStats: Stat[] = [
     ),
   },
   {
-    labelKey: "home.statEvents",
-    subLabelKey: "home.statEventsCompleted",
+    key: "completedEvents",
+    labelKey: "home.statEventsCompleted",
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -171,8 +172,8 @@ const growthStats: Stat[] = [
     ),
   },
   {
-    labelKey: "home.statVerified",
-    subLabelKey: "home.statVerifiedArtists",
+    key: "artists",
+    labelKey: "home.statVerifiedArtists",
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -204,7 +205,9 @@ const growthStats: Stat[] = [
 
 const MissionGrowth: React.FC = () => {
   const { t } = useLanguage();
-  const showNumbers = useSiteSettings()?.settings.showNumbers;
+  const numbers = useSiteSettings()?.numbers;
+  // A figure with nothing to count yet is left out rather than shown as 0
+  const visibleStats = growthStats.filter((stat) => numbers?.[stat.key]);
 
   return (
     <div className="w-full bg-white">
@@ -258,26 +261,24 @@ const MissionGrowth: React.FC = () => {
             </div>
           </div>
         </section>
-        {showNumbers && (
+        {numbers && visibleStats.length > 0 && (
         <section className="space-y-12">
           <div className="text-center">
             <h2 className="font-bold text-4xl lg:text-6xl text-primary">{t("home.growthTitle")}</h2>
           </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {growthStats.map((stat, index) => (
-              <React.Fragment key={stat.labelKey}>
-                {/* Insert empty cell at the start of 2nd row (after 4th item) */}
-                {index === 4 && <div className="hidden lg:block"></div>}
-                <div className="rounded-2xl p-6 text-center">
-                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#B8860B33] text-[#B8860B] shadow">
-                    {stat.icon}
-                  </div>
-                  <p className="text-lg font-semibold text-gray-900">
-                    {t(stat.labelKey)}
-                  </p>
-                  <p className="text-sm text-gray-600">{t(stat.subLabelKey)}</p>
+          <div className="flex flex-wrap justify-center gap-6">
+            {visibleStats.map((stat) => (
+              <div key={stat.key} className="w-full sm:w-64 rounded-2xl p-6 text-center">
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#B8860B33] text-[#B8860B] shadow">
+                  {stat.icon}
                 </div>
-              </React.Fragment>
+                <p className="text-lg font-semibold text-gray-900">
+                  {stat.key === "averageRating"
+                    ? numbers.averageRating.toFixed(1)
+                    : numbers[stat.key].toLocaleString("en-US")}
+                </p>
+                <p className="text-sm text-gray-600">{t(stat.labelKey)}</p>
+              </div>
             ))}
           </div>
 

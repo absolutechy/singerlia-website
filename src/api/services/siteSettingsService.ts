@@ -25,6 +25,15 @@ export interface Testimonial {
   comment: string;
 }
 
+export interface PlatformNumbers {
+  customers: number;
+  artists: number;
+  completedEvents: number;
+  cities: number;
+  reviews: number;
+  averageRating: number;
+}
+
 export interface SiteSettingsResponse {
   message: string;
   settings: {
@@ -37,6 +46,10 @@ export interface SiteSettingsResponse {
   rating: { average: number; count: number } | null;
   // Empty when switched off or there are none yet.
   testimonials: Testimonial[];
+  // Registered customers and artists; null when switched off or below the admin's minimum.
+  userCount: number | null;
+  // Live platform figures; null when switched off.
+  numbers: PlatformNumbers | null;
 }
 
 const siteSettingsService = {

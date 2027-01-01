@@ -1,8 +1,8 @@
 import type en from "../en/home";
 
 const home = {
-  "hero.activeUsers": "10.5 ألف مستخدم نشط",
-  "hero.trusted": "يثق بنا عملاء حول العالم",
+  "hero.registeredUsers": "عدد المستخدمين المسجلين: {count}",
+  "hero.trusted": "يثق بنا عملاء في جميع أنحاء السعودية",
   "home.featuredArtists": "فنانون مميزون",
   "home.featuredSubtitle": "اكتشف موسيقيين بتقييمات عالية لجعل مناسبتك لا تُنسى",
   "home.featuredError": "تعذر تحميل الفنانين المميزين",
@@ -32,17 +32,12 @@ const home = {
   "home.artistCardBody": "اعرض أعمالك، واقبل الحجوزات، ونظّم مواعيدك من هاتفك.",
   "home.growthTitle": "Singerlia بالأرقام",
   "home.growthMission": "نجمع العملاء والفنانين في مكان واحد ليكون حجز العروض الموسيقية الحية سهلًا وموثوقًا وممتعًا. نحتفي بالموسيقى وندعم الفنانين ليقدّموا عروضًا تبقى في ذاكرة الحضور.",
-  "home.statReviews": "أكثر من 10 آلاف تقييم",
-  "home.statRating": "تقييم 4.9",
-  "home.statMonthly": "أكثر من 50 ألف",
-  "home.statActiveCustomers": "عميل نشط شهريًا",
+  "home.statReviews": "التقييمات",
+  "home.statCustomers": "العملاء المسجلون",
   "home.statAverageRating": "متوسط التقييم",
-  "home.statLocations": "أكثر من 500 موقع",
-  "home.statPartnerArtists": "فنان شريك",
-  "home.statEvents": "أكثر من 25,000",
-  "home.statEventsCompleted": "مناسبة مكتملة",
-  "home.statVerified": "أكثر من 12,000",
-  "home.statVerifiedArtists": "فنان موثق",
+  "home.statCities": "المدن التي نغطيها",
+  "home.statEventsCompleted": "المناسبات المكتملة",
+  "home.statVerifiedArtists": "الفنانون الموثقون",
   "home.partyCursor": "عرض الكل",
   "home.partyTitle": "لنجعل مناسبتك",
   "home.partyHighlight": "احتفالًا لا يُنسى.",
@@ -53,7 +48,6 @@ const home = {
   "home.reviewsTitle": "يثق بنا العملاء والفنانون",
   "home.reviewsSubtitle": "أشخاص حقيقيون يشاركون تجاربهم مع منصتنا",
   "home.reviewCustomerTitle": "العميل",
-  "home.statRatingValue": "4.9",
 } as const satisfies Record<keyof typeof en, string>;
 
 export default home;
