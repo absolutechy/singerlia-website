@@ -31,6 +31,7 @@ export interface RegisterResponse {
   message: string;
   userId: string;
   otp: string;
+  signupToken?: string;
 }
 
 export interface VerifyUserData {
@@ -113,6 +114,14 @@ export interface SendOtpResponse {
   otp?: string;
 }
 
+// Proves to the backend that this browser created the account, so it may request and enter the
+// verification code before the first login.
+const SIGNUP_TOKEN_KEY = 'signupToken';
+const withSignupToken = <T extends object>(data: T) => ({
+  ...data,
+  signupToken: sessionStorage.getItem(SIGNUP_TOKEN_KEY) || undefined,
+});
+
 // Custom event for auth state changes
 const AUTH_EVENT = 'auth-state-changed';
 
@@ -162,6 +171,9 @@ const authService = {
       `/auth/register?role=${encodeURIComponent(role)}`,
       userData
     );
+    if (response.data.signupToken) {
+      sessionStorage.setItem(SIGNUP_TOKEN_KEY, response.data.signupToken);
+    }
     return response.data;
   },
 
@@ -172,7 +184,7 @@ const authService = {
   verifyUser: async (verifyData: VerifyUserData): Promise<VerifyResponse> => {
     const response = await axiosInstance.post<VerifyResponse>(
       '/auth/verify-user',
-      verifyData
+      withSignupToken(verifyData)
     );
     
     console.log('Verify User Response:', response);
@@ -392,7 +404,7 @@ const authService = {
   resendOtp: async (data: ResendOtpData): Promise<ResendOtpResponse> => {
     const response = await axiosInstance.post<ResendOtpResponse>(
       '/auth/resend-otp',
-      data
+      withSignupToken(data)
     );
     return response.data;
   },
@@ -404,7 +416,7 @@ const authService = {
   sendOtp: async (data: SendOtpData): Promise<SendOtpResponse> => {
     const response = await axiosInstance.post<SendOtpResponse>(
       '/auth/send-otp',
-      data
+      withSignupToken(data)
     );
     return response.data;
   },
@@ -436,14 +448,15 @@ const authService = {
    * @param email - Singer's email address
    * @param file - The document file to upload
    * @param documentType - Type of document (national_id or passport)
+   * @param token - The signed pass from the emailed link
    */
-  reuploadVerificationDocument: async (email: string, file: File, documentType: string): Promise<{ message: string }> => {
+  reuploadVerificationDocument: async (email: string, file: File, documentType: string, token: string): Promise<{ message: string }> => {
     const formData = new FormData();
     formData.append('document', file);
     formData.append('documentType', documentType);
 
     const response = await axiosInstance.post<{ message: string }>(
-      `/singer/reupload-verification-document?email=${encodeURIComponent(email)}`,
+      `/singer/reupload-verification-document?${new URLSearchParams({ email, token })}`,
       formData,
       {
         headers: {

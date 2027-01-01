@@ -35,9 +35,9 @@ const DocumentReuploadTypeSelection: React.FC = () => {
       return;
     }
 
-    // Store selected document type and navigate to reupload page with email
+    // Store selected document type and navigate to reupload page, keeping the email and signed pass from the link
     sessionStorage.setItem("reuploadDocumentType", selectedType);
-    navigate(`/singer/reupload-verification?email=${encodeURIComponent(email)}`);
+    navigate(`/singer/reupload-verification?${searchParams}`);
   };
 
   return (

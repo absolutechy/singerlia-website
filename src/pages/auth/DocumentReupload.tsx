@@ -21,6 +21,7 @@ const DocumentReupload: React.FC = () => {
   const [documentType, setDocumentType] = useState<string>("");
 
   const email = searchParams.get("email");
+  const token = searchParams.get("token") || "";
 
   // Redirect if no email provided
   React.useEffect(() => {
@@ -34,11 +35,11 @@ const DocumentReupload: React.FC = () => {
     const storedDocType = sessionStorage.getItem("reuploadDocumentType");
     if (!storedDocType) {
       toast.error(t("docs.selectTypeFirst"));
-      navigate(`/auth/reupload-document-type?email=${encodeURIComponent(email)}`);
+      navigate(`/singer/reupload-document-type?${searchParams}`);
       return;
     }
     setDocumentType(storedDocType);
-  }, [email, navigate, t]);
+  }, [email, navigate, searchParams, t]);
 
   const documentName = isDocumentType(documentType)
     ? t(`docs.${documentType}` as TranslationKey)
@@ -118,7 +119,7 @@ const DocumentReupload: React.FC = () => {
     setError("");
 
     try {
-      const response = await authService.reuploadVerificationDocument(email, selectedFile, documentType);
+      const response = await authService.reuploadVerificationDocument(email, selectedFile, documentType, token);
       
       toast.success(response.message || t("docs.uploaded"));
       
