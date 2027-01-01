@@ -4,6 +4,7 @@ import AuthModalLayout from "@/components/auth/AuthModalLayout";
 import { Button, Input } from "@/components/common";
 import authService from "@/api/services/authService";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { normalizePhone, isValidPhone } from "@/lib/phone";
 import LocationFields from "@/components/common/LocationFields";
 
 const fields = [
@@ -45,7 +46,7 @@ const Signup: React.FC = () => {
         setFormData((prev) => ({ ...prev, [id]: numericValue }));
       }
     } else {
-      setFormData((prev) => ({ ...prev, [id]: value }));
+      setFormData((prev) => ({ ...prev, [id]: id === "phone" ? normalizePhone(value) : value }));
     }
     
     setError("");
@@ -62,6 +63,11 @@ const Signup: React.FC = () => {
         !formData.password || !formData.confirmPassword) {
       console.log("Missing fields:", formData);
       setError("Please fill in all required fields");
+      return;
+    }
+
+    if (!isValidPhone(formData.phone)) {
+      setError(t("auth.invalidPhone"));
       return;
     }
 

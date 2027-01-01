@@ -27,6 +27,7 @@ const auth = {
   "auth.firstName": "First Name",
   "auth.lastName": "Last Name",
   "auth.phone": "Phone Number",
+  "auth.invalidPhone": "Enter a valid phone number (10 to 15 digits).",
   "auth.dateOfBirth": "Date of Birth",
   "auth.iqama": "ID / Iqama Number",
   "auth.introVideo": "Introduction Video Link",

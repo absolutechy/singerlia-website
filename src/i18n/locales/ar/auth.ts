@@ -29,6 +29,7 @@ const auth = {
   "auth.firstName": "الاسم الأول",
   "auth.lastName": "اسم العائلة",
   "auth.phone": "رقم الهاتف",
+  "auth.invalidPhone": "أدخل رقم هاتف صحيحاً (من 10 إلى 15 رقماً).",
   "auth.dateOfBirth": "تاريخ الميلاد",
   "auth.iqama": "رقم الهوية / الإقامة",
   "auth.introVideo": "رابط الفيديو التعريفي",

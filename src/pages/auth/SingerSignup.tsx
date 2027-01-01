@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import AuthModalLayout from "@/components/auth/AuthModalLayout";
 import { Button, Input, Select } from "@/components/common";
+import { normalizePhone, isValidPhone } from "@/lib/phone";
 import authService from "@/api/services/authService";
 import genreService, { type Genre } from "@/api/services/genreService";
 import ServiceAreaSelect, { type ServiceAreaValue } from "@/components/common/ServiceAreaSelect";
@@ -80,7 +81,7 @@ const SingerSignup: React.FC = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
-    setFormData((prev) => ({ ...prev, [id]: value }));
+    setFormData((prev) => ({ ...prev, [id]: id === "phone" ? normalizePhone(value) : value }));
     setError("");
   };
 
@@ -102,6 +103,11 @@ const SingerSignup: React.FC = () => {
         !formData.email || !formData.dateOfBirth ||
         !formData.password || !formData.confirmPassword) {
       setError(t("auth.fillRequired"));
+      return;
+    }
+
+    if (!isValidPhone(formData.phone)) {
+      setError(t("auth.invalidPhone"));
       return;
     }
 

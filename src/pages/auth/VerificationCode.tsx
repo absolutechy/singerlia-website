@@ -4,6 +4,7 @@ import AuthModalLayout from "@/components/auth/AuthModalLayout";
 import LogoBadge from "@/components/auth/LogoBadge";
 import OtpInput from "@/components/auth/OtpInput";
 import { Button, Input } from "@/components/common";
+import { normalizePhone, isValidPhone } from "@/lib/phone";
 import authService from "@/api/services/authService";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -117,6 +118,10 @@ const VerificationCode: React.FC = () => {
         setError(verificationType === "phone" ? t("verify.invalidPhone") : t("verify.invalidEmail"));
         return;
       }
+      if (verificationType === "phone" && !isValidPhone(newContact)) {
+        setError(t("auth.invalidPhone"));
+        return;
+      }
     }
 
     setError("");
@@ -215,7 +220,7 @@ const VerificationCode: React.FC = () => {
                 placeholder={verificationType === "phone" ? t("verify.newPhone") : t("verify.newEmail")}
                 className="bg-[#F7FBFF] border border-[#D4D7E3] !pl-2 !py-3 text-sm"
                 value={newContact}
-                onChange={(e) => setNewContact(e.target.value)}
+                onChange={(e) => setNewContact(verificationType === "phone" ? normalizePhone(e.target.value) : e.target.value)}
               />
               <div className="flex gap-2 justify-center">
                 <Button
