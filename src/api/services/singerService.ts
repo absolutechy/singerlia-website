@@ -194,14 +194,6 @@ const singerService = {
     });
     return response.data;
   },
-
-  /**
-   * The signed-in singer's own registration status, including which identity document they need.
-   */
-  getMyProfileStatus: async (): Promise<{ identityCategory: string | null }> => {
-    const response = await axiosInstance.get<{ identityCategory: string | null }>('/singer/profile-status/me');
-    return response.data;
-  },
 };
 
 export default singerService;

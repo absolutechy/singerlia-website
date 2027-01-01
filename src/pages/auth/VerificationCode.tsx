@@ -96,7 +96,7 @@ const VerificationCode: React.FC = () => {
       setTimeout(() => {
         if (userRole === "singer") {
           sessionStorage.removeItem("userRole"); // Clear role after checking
-          navigate("/auth/select-document-type");
+          navigate("/auth/upload-document");
         } else {
           sessionStorage.removeItem("userRole");
           navigate("/");

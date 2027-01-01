@@ -4,7 +4,7 @@ import AuthModalLayout from "@/components/auth/AuthModalLayout";
 import { Button } from "@/components/common";
 import { Upload, FileText, X } from "lucide-react";
 import authService, { dispatchAuthEvent } from "@/api/services/authService";
-import { isDocumentType } from "@/components/auth/identityDocuments";
+import { REQUIRED_DOCUMENT, isIdentityCategory } from "@/components/auth/identityDocuments";
 import { useLanguage, type TranslationKey } from "@/i18n/LanguageContext";
 
 const DocumentUpload: React.FC = () => {
@@ -18,16 +18,18 @@ const DocumentUpload: React.FC = () => {
   const [dragActive, setDragActive] = useState(false);
   const [isNavigatingAway, setIsNavigatingAway] = useState(false);
 
-  const documentType = sessionStorage.getItem("documentType");
+  // The signup form already asked who the singer is, and that decides the one document they need.
+  const identityCategory = sessionStorage.getItem("identityCategory");
+  const documentType = isIdentityCategory(identityCategory) ? REQUIRED_DOCUMENT[identityCategory] : null;
 
-  // Redirect if no document type selected (but not if we're navigating away)
+  // Redirect if not coming from signup (but not if we're navigating away)
   React.useEffect(() => {
     if (!documentType && !isNavigatingAway) {
-      navigate("/auth/select-document-type");
+      navigate("/");
     }
   }, [documentType, navigate, isNavigatingAway]);
 
-  const documentName = isDocumentType(documentType)
+  const documentName = documentType
     ? t(`docs.${documentType}` as TranslationKey)
     : t("docs.passport");
 
@@ -227,17 +229,8 @@ const DocumentUpload: React.FC = () => {
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Action Button */}
         <div className="flex flex-col sm:flex-row gap-3 pt-4">
-          <Button
-            variant="default"
-            size="medium"
-            className="flex-1 rounded-full border-[#D5CAFF] !text-primary hover:bg-[#FAFBFF] bg-transparent"
-            onClick={() => navigate("/auth/select-document-type")}
-            disabled={loading}
-          >
-            <span className="font-semibold">{t("docs.back")}</span>
-          </Button>
           <Button
             variant="secondary"
             size="medium"

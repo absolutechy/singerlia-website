@@ -21,7 +21,6 @@ import {
   ForgotPassword,
   ResetPassword,
   SelectVerification,
-  DocumentTypeSelection,
   DocumentUpload,
   DocumentReuploadTypeSelection,
   DocumentReupload,
@@ -40,7 +39,6 @@ const AppRouter = () => {
       <Route path="/auth/singer-signup" element={<SingerSignup />} />
       <Route path="/auth/verification-method" element={<SelectVerification />} />
       <Route path="/auth/verification-code" element={<VerificationCode />} />
-      <Route path="/auth/select-document-type" element={<DocumentTypeSelection />} />
       <Route path="/auth/upload-document" element={<DocumentUpload />} />
       <Route path="/singer/reupload-document-type" element={<DocumentReuploadTypeSelection />} />
       <Route path="/singer/reupload-verification" element={<DocumentReupload />} />

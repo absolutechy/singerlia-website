@@ -24,9 +24,6 @@ const registration = {
   "serviceArea.removeCity": "Remove {city}",
 
   "docs.verifyTitle": "Verify Your Identity",
-  "docs.selectType": "Select Document Type",
-  "docs.selectTypeHelp": "Choose the type of identification document you want to upload",
-  "docs.requiredHelp": "Based on your registration, please upload your {document}.",
   "docs.national_id": "Saudi National ID",
   "docs.national_id.help": "Upload your Saudi National ID card",
   "docs.iqama": "Iqama",
@@ -52,7 +49,6 @@ const registration = {
   "docs.rule.notExpired": "Not expired",
   "docs.rule.showsName": "Shows your full name and photo",
   "docs.rule.corners": "All corners of the document are visible",
-  "docs.back": "Back",
   "docs.cancel": "Cancel",
   "docs.uploading": "Uploading...",
   "docs.upload": "Upload Document",

@@ -26,9 +26,6 @@ const registration = {
   "serviceArea.removeCity": "إزالة {city}",
 
   "docs.verifyTitle": "تحقق من هويتك",
-  "docs.selectType": "اختر نوع المستند",
-  "docs.selectTypeHelp": "اختر نوع مستند الهوية الذي تريد رفعه",
-  "docs.requiredHelp": "بناءً على بيانات تسجيلك، يرجى رفع {document}.",
   "docs.national_id": "الهوية الوطنية السعودية",
   "docs.national_id.help": "ارفع بطاقة الهوية الوطنية السعودية",
   "docs.iqama": "الإقامة",
@@ -54,7 +51,6 @@ const registration = {
   "docs.rule.notExpired": "غير منتهي الصلاحية",
   "docs.rule.showsName": "يظهر اسمك الكامل وصورتك",
   "docs.rule.corners": "تظهر جميع زوايا المستند",
-  "docs.back": "رجوع",
   "docs.cancel": "إلغاء",
   "docs.uploading": "جار الرفع...",
   "docs.upload": "رفع المستند",
