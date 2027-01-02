@@ -444,6 +444,21 @@ const authService = {
   },
 
   /**
+   * Whether an emailed re-upload link still needs a document.
+   * @param token - The signed pass from the emailed link
+   */
+  getReuploadLinkStatus: async (
+    token: string
+  ): Promise<{ needsDocument: boolean; isApproved: boolean; documentType: string | null }> => {
+    const response = await axiosInstance.get<{
+      needsDocument: boolean;
+      isApproved: boolean;
+      documentType: string | null;
+    }>('/singer/reupload-link/status', { params: { token } });
+    return response.data;
+  },
+
+  /**
    * Reupload verification document for singer
    * @param email - Singer's email address
    * @param file - The document file to upload

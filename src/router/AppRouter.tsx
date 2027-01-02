@@ -27,6 +27,7 @@ import {
   VerificationPending,
 } from "@/pages/auth";
 import Contact from "@/pages/Contact";
+import ReuploadLinkGate from "@/components/auth/ReuploadLinkGate";
 
 const AppRouter = () => {
   return (
@@ -40,8 +41,10 @@ const AppRouter = () => {
       <Route path="/auth/verification-method" element={<SelectVerification />} />
       <Route path="/auth/verification-code" element={<VerificationCode />} />
       <Route path="/auth/upload-document" element={<DocumentUpload />} />
-      <Route path="/singer/reupload-document-type" element={<DocumentReuploadTypeSelection />} />
-      <Route path="/singer/reupload-verification" element={<DocumentReupload />} />
+      <Route element={<ReuploadLinkGate />}>
+        <Route path="/singer/reupload-document-type" element={<DocumentReuploadTypeSelection />} />
+        <Route path="/singer/reupload-verification" element={<DocumentReupload />} />
+      </Route>
       <Route path="/auth/verification-pending" element={<VerificationPending />} />
       <Route path="/auth/forgot-password" element={<ForgotPassword />} />
       <Route path="/auth/reset-password" element={<ResetPassword />} />
