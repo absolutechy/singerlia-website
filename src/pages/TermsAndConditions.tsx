@@ -77,8 +77,8 @@ const TermsAndConditions: React.FC = () => {
               time, the Client automatically receives a full refund.
             </li>
             <li>
-              • <strong>Release to the Artist:</strong> the payment is released once both the Client and the Artist confirm that the event was
-              completed, or automatically 48 hours after the event ends if either of them has not confirmed.
+              • <strong>Release to the Artist:</strong> once the event has ended, the payment is released when both the Client and the Artist
+              confirm that it was completed, or automatically 48 hours after the event ends if either of them has not confirmed.
             </li>
             <li>
               • <strong>Reporting a problem:</strong> problems must be reported through the Platform before the booking is completed, and no later
