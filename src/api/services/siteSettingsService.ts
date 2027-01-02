@@ -41,6 +41,8 @@ export interface SiteSettingsResponse {
     showRating: boolean;
     showTestimonials: boolean;
     showNumbers: boolean;
+    showFounder: boolean;
+    founder: Record<'en' | 'ar', { quote: string; name: string; role: string }>;
   };
   // Platform-wide average; null when switched off or there are no reviews yet.
   rating: { average: number; count: number } | null;

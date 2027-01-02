@@ -1,12 +1,19 @@
 import { Button } from "@/components/common";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 import React from "react";
 import { useNavigate } from "react-router";
 import founderImage from "@/assets/images/common/co-founder.png"
 
+// Switched on in the portal under Site Settings, which also holds the co-founder quote.
 const Welcome: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
+  const settings = useSiteSettings()?.settings;
+
+  if (!settings?.showFounder) return null;
+
+  const founder = settings.founder[language];
 
   return (
     <div className="w-full bg-primary text-white">
@@ -33,10 +40,10 @@ const Welcome: React.FC = () => {
             <img src={founderImage} alt="Welcome" className="w-full h-full object-cover rounded-xl" />
           </div>
           <p className="font-semibold text-2xl my-10 max-w-sm">
-            “{t("home.welcomeQuote")}”
+            “{founder.quote}”
           </p>
-          <p className="font-semibold">{t("home.welcomePerson")}</p>
-          <p>{t("home.welcomeRole")}</p>
+          <p className="font-semibold">{founder.name}</p>
+          <p>{founder.role}</p>
         </div>
       </div>
     </div>
