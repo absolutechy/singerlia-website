@@ -70,6 +70,22 @@ const TermsAndConditions: React.FC = () => {
             in compliance with Saudi Arabian Monetary Authority (SAMA) regulations until event completion. Upon successful completion, the
             funds are released to the Artist minus the agreed-upon commission. Clients are responsible for any applicable taxes on payments.
           </p>
+          <ul className="space-y-1 ml-4 mb-3">
+            <li>• <strong>Payment:</strong> the Client&apos;s card is charged in full when the booking request is submitted.</li>
+            <li>
+              • <strong>Artist response:</strong> the Artist has 24 hours to accept or decline. If the Artist declines or does not respond in
+              time, the Client automatically receives a full refund.
+            </li>
+            <li>
+              • <strong>Release to the Artist:</strong> the payment is released once both the Client and the Artist confirm that the event was
+              completed, or automatically 48 hours after the event ends if either of them has not confirmed.
+            </li>
+            <li>
+              • <strong>Reporting a problem:</strong> problems must be reported through the Platform before the booking is completed, and no later
+              than 48 hours after the event ends. An open report pauses the automatic release until Singerlia resolves it. After that, please
+              contact support@singerlia.com.
+            </li>
+          </ul>
           <p className="mb-3">
             Singerlia does not collect or store any credit card or banking information. All payment transactions are securely handled by
             third-party Payment Processor.
@@ -86,16 +102,21 @@ const TermsAndConditions: React.FC = () => {
       content: (
         <>
           <p className="mb-3">
-            <strong>Client cancellations:</strong>
+            <strong>Client cancellations</strong> (time remaining before the event&apos;s start time, Riyadh time):
           </p>
           <ul className="space-y-1 ml-4 mb-3">
-            <li>• More than 14 days before event: full refund</li>
-            <li>• 7-14 days before event: 50% refund</li>
-            <li>• Less than 7 days: no refund</li>
+            <li>• Before the Artist accepts the booking: full refund</li>
+            <li>• 48 hours or more before the event: full refund</li>
+            <li>• 24 to 48 hours before the event: 50% refund</li>
+            <li>• Less than 24 hours before the event: no refund</li>
           </ul>
           <p className="mb-3">
-            Artist must cancel at least 7 days prior to the scheduled event. Failure to perform without notice will result in refund issuance to the
-            Client and possible account suspension. Artists may seek to be rewarded to Singerlia within 48 hours after the event.
+            <strong>Artist cancellations:</strong> if the Artist cancels an accepted booking, the Client receives a full refund. Failure to
+            perform without notice will result in refund issuance to the Client and possible account suspension.
+          </p>
+          <p className="mb-3">
+            <strong>Refund timing:</strong> refunds are sent to the original payment card as soon as the booking is declined, expires or is
+            canceled. The amount usually appears in the Client&apos;s account within 3 to 14 business days, depending on the bank or card issuer.
           </p>
         </>
       ),
